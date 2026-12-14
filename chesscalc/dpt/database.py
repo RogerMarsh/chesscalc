@@ -4,8 +4,6 @@
 
 """Chess Performance Calculation database using DPT via dpt_dbms.dptapi."""
 
-import os
-
 from solentware_base.core import constants
 
 from . import dptnofistat
@@ -51,12 +49,7 @@ class Database(dptnofistat.Database):
             return ""
 
         # At least one file is not in Normal state.
-        report = "\n".join(
-            [
-                "\t".join((os.path.basename(dbo.file), fistat[dbo][1]))
-                for dbo in self.table.values()
-            ]
-        )
+        report = "\n".join(fistat_errors)
         self.close_database()
         return "".join(
             (

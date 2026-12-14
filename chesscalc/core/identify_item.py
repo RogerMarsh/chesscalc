@@ -429,3 +429,4 @@ def get_identity_item_on_recordlist(valueclass, database, recordlist, file):
             record = cursor.next()
     finally:
         cursor.close()
+    return None

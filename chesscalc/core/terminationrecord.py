@@ -10,15 +10,14 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
-from . import identity
 
 
 class TerminationDBkey(KeyData):
-    """Primary key of playing mode."""
+    """Primary key of game termination."""
 
 
 class TerminationDBvalue(ValueList):
-    """Playing mode data."""
+    """Game termination data."""
 
     attributes = {
         "termination": None,  # TAG_TERMINATION.
@@ -162,16 +161,11 @@ class TerminationDBImporter(TerminationDBrecord):
                 continue
             recordlist_key.close()
             copy_count += 1
-            pid = (
-                identity.get_next_termination_identity_value_after_allocation(
-                    database
-                )
-            )
-            value.alias = pid
-            value.identity = pid
+            value.alias = alias
+            value.identity = alias
             self.key.recno = None
             self.put_record(database, filespec.TERMINATION_FILE_DEF)
-            if int(pid) % db_segment_size == 0:
+            if copy_count % db_segment_size == 0:
                 # Need the cursor wrapping in berkeleydb, bsddb3, db_tkinter
                 # and lmdb too.
                 cursor.close()

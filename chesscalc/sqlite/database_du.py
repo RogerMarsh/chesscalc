@@ -5,7 +5,7 @@
 """Chess performance database deferred update using Sqlite 3 via sqlite3."""
 
 from solentware_base import sqlite3du_database
-from solentware_base import sqlite3_database
+from solentware_base.core import _sqlitedu
 
 from ..shared import litedu
 from ..shared import alldu
@@ -23,13 +23,15 @@ class Database(alldu.Alldu, litedu.Litedu, sqlite3du_database.Database):
         super().__init__(sqlite3file, Sqlite3DatabaseduError, **kargs)
 
 
-class DatabaseSU(alldu.Alldu, litedu.Litedu, sqlite3_database.Database):
-    """Provide custom deferred update for chess performance database."""
+class DatabaseSU(Database):
+    """Provide custom deferred update for chess performance database.
 
-    def __init__(self, sqlite3file, **kargs):
-        """Delegate with Sqlite3DatabaseduError as exception class."""
-        super().__init__(sqlite3file, Sqlite3DatabaseduError, **kargs)
+    Cursors can be created to access data which exists before deferred
+    update starts.
+    """
 
-    # Class structure implies this is not an override at present.
-    def deferred_update_housekeeping(self):
-        """Override to do nothing."""
+    def database_cursor(self, file, field, keyrange=None, recordset=None):
+        """Override exception raised in _sqlitedu.Database."""
+        return super(_sqlitedu.Database, self).database_cursor(
+            file, field, keyrange=keyrange, recordset=recordset
+        )

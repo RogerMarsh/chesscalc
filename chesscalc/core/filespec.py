@@ -60,7 +60,6 @@ import solentware_base.core.filespec
 # File description names.
 GAME_FILE_DEF = "game"
 PLAYER_FILE_DEF = "player"
-IDENTITY_FILE_DEF = "identity"
 SELECTION_FILE_DEF = "selection"
 EVENT_FILE_DEF = "event"
 TIME_FILE_DEF = "time"
@@ -91,10 +90,6 @@ PLAYER_ALIAS_FIELD_DEF = "playeralias"
 PERSON_ALIAS_FIELD_DEF = "personalias"
 PLAYER_NAME_FIELD_DEF = "playername"
 PERSON_NAME_FIELD_DEF = "personname"
-
-# identity file fields.
-IDENTITY_FIELD_DEF = IDENTITY_FILE_DEF
-IDENTITY_TYPE_FIELD_DEF = "identitytype"
 
 # selection file fields.
 SELECTION_FIELD_DEF = SELECTION_FILE_DEF
@@ -188,10 +183,10 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                     },
                 },
                 PLAYER_FILE_DEF: {
-                    DDNAME: "PLAYER",
+                    DDNAME: "PLYR",
                     FILE: dptfn(PLAYER_FILE_DEF),
                     FILEDESC: {
-                        BRECPPG: 80,
+                        BRECPPG: 24,
                         FILEORG: RRN,
                     },
                     BTOD_FACTOR: 2.0,
@@ -222,28 +217,8 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                         fld(PERSON_NAME_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
-                IDENTITY_FILE_DEF: {
-                    DDNAME: "IDENTITY",
-                    FILE: dptfn(IDENTITY_FILE_DEF),
-                    FILEDESC: {
-                        BRECPPG: 80,
-                        FILEORG: RRN,
-                    },
-                    BTOD_FACTOR: 2.0,
-                    BTOD_CONSTANT: 50,
-                    DEFAULT_RECORDS: 400,
-                    DEFAULT_INCREASE_FACTOR: 0.01,
-                    PRIMARY: fld(IDENTITY_FIELD_DEF),
-                    SECONDARY: {
-                        IDENTITY_TYPE_FIELD_DEF: None,
-                    },
-                    FIELDS: {
-                        fld(IDENTITY_FIELD_DEF): None,
-                        fld(IDENTITY_TYPE_FIELD_DEF): {INV: True, ORD: True},
-                    },
-                },
                 SELECTION_FILE_DEF: {
-                    DDNAME: "SLCTRULE",
+                    DDNAME: "SLCT",
                     FILE: dptfn(SELECTION_FILE_DEF),
                     FILEDESC: {
                         BRECPPG: 20,
@@ -264,10 +239,10 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                     },
                 },
                 EVENT_FILE_DEF: {
-                    DDNAME: "EVENT",
+                    DDNAME: "EVNT",
                     FILE: dptfn(EVENT_FILE_DEF),
                     FILEDESC: {
-                        BRECPPG: 60,
+                        BRECPPG: 20,
                         FILEORG: RRN,
                     },
                     BTOD_FACTOR: 2.0,
@@ -332,7 +307,7 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                     },
                 },
                 TERMINATION_FILE_DEF: {
-                    DDNAME: "TERMINTE",
+                    DDNAME: "TERM",
                     FILE: dptfn(TERMINATION_FILE_DEF),
                     FILEDESC: {
                         BRECPPG: 80,
@@ -360,7 +335,7 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                     },
                 },
                 PLAYERTYPE_FILE_DEF: {
-                    DDNAME: "PLAYTYPE",
+                    DDNAME: "PTYP",
                     FILE: dptfn(PLAYERTYPE_FILE_DEF),
                     FILEDESC: {
                         BRECPPG: 80,

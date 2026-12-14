@@ -42,7 +42,6 @@ from . import ruleshow
 from . import reportapply
 from . import reportmirror
 from . import reportremovepgn
-from ..core import identity
 from ..core import tab_from_selection
 from ..core import export
 from ..core import apply_identities
@@ -1269,18 +1268,6 @@ class Calculator(Bindings):
                 parent=self.widget, title="Open", message=message
             )
             return
-        identity.create_player_identity_record_if_not_exists(self.database)
-        identity.create_event_identity_record_if_not_exists(self.database)
-        identity.create_time_limit_identity_record_if_not_exists(self.database)
-        identity.create_playing_mode_identity_record_if_not_exists(
-            self.database
-        )
-        identity.create_termination_identity_record_if_not_exists(
-            self.database
-        )
-        identity.create_player_type_identity_record_if_not_exists(
-            self.database
-        )
         self.database_folder = database_folder
         self.set_error_file_name(os.path.join(self.database_folder, ERROR_LOG))
 
@@ -2584,7 +2571,6 @@ class Calculator(Bindings):
                 message=message,
                 title=title,
             )
-            return
 
     def _apply_person_identities_and_prepare_report(self, import_file, answer):
         """Set person identities from import file and put report in answer."""

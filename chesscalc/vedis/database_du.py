@@ -5,7 +5,7 @@
 """Chess performance database deferred update using Vedis via vedis."""
 
 from solentware_base import vedisdu_database
-from solentware_base import vedis_database
+from solentware_base.core import _nosqldu
 
 from ..shared import litedu
 from ..shared import alldu
@@ -23,13 +23,15 @@ class Database(alldu.Alldu, litedu.Litedu, vedisdu_database.Database):
         super().__init__(vedisfile, VedisDatabaseduError, **kargs)
 
 
-class DatabaseSU(alldu.Alldu, litedu.Litedu, vedis_database.Database):
-    """Provide custom deferred update for chess performance database."""
+class DatabaseSU(Database):
+    """Provide custom deferred update for chess performance database.
 
-    def __init__(self, vedisfile, **kargs):
-        """Delegate with VedisDatabaseduError as exception class."""
-        super().__init__(vedisfile, VedisDatabaseduError, **kargs)
+    Cursors can be created to access data which exists before deferred
+    update starts.
+    """
 
-    # Class structure implies this is not an override at present.
-    def deferred_update_housekeeping(self):
-        """Override to do nothing."""
+    def database_cursor(self, file, field, keyrange=None, recordset=None):
+        """Override exception raised in _nosqldu.Database."""
+        return super(_nosqldu.Database, self).database_cursor(
+            file, field, keyrange=keyrange, recordset=recordset
+        )

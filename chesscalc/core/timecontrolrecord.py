@@ -10,7 +10,6 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
-from . import identity
 
 
 class TimeControlDBkey(KeyData):
@@ -160,14 +159,11 @@ class TimeControlDBImporter(TimeControlDBrecord):
                 continue
             recordlist_key.close()
             copy_count += 1
-            pid = identity.get_next_timelimit_identity_value_after_allocation(
-                database
-            )
-            value.alias = pid
-            value.identity = pid
+            value.alias = alias
+            value.identity = alias
             self.key.recno = None
             self.put_record(database, filespec.TIME_FILE_DEF)
-            if int(pid) % db_segment_size == 0:
+            if copy_count % db_segment_size == 0:
                 # Need the cursor wrapping in berkeleydb, bsddb3, db_tkinter
                 # and lmdb too.
                 cursor.close()

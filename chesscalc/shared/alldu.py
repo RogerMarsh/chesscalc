@@ -298,8 +298,8 @@ def players_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_player_names_from_games(
             cdb,
@@ -311,12 +311,12 @@ def players_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_players_deferred_update(
@@ -362,8 +362,8 @@ def events_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_event_names_from_games(
             cdb,
@@ -375,12 +375,12 @@ def events_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_events_deferred_update(
@@ -426,8 +426,8 @@ def time_controls_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_time_control_names_from_games(
             cdb,
@@ -439,12 +439,12 @@ def time_controls_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_time_controls_deferred_update(
@@ -490,8 +490,8 @@ def modes_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_mode_names_from_games(
             cdb,
@@ -503,12 +503,12 @@ def modes_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_modes_deferred_update(
@@ -565,8 +565,8 @@ def terminations_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_termination_names_from_games(
             cdb,
@@ -578,12 +578,12 @@ def terminations_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_terminations_deferred_update(
@@ -629,8 +629,8 @@ def player_types_du_copy(
             )
             reporter.append_text_only("")
         return
-    # cdb.set_defer_update()
-    cdb.start_transaction()
+    cdb.set_defer_update()
+    # cdb.start_transaction()
     try:
         if not importer.copy_player_type_names_from_games(
             cdb,
@@ -642,12 +642,12 @@ def player_types_du_copy(
         if reporter is not None:
             reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
-        # cdb.do_final_segment_deferred_updates()
+        cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
-    # cdb.unset_defer_update()
-    cdb.commit()
+    cdb.unset_defer_update()
+    # cdb.commit()
 
 
 def do_player_types_deferred_update(
