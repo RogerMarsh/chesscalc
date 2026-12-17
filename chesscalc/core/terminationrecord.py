@@ -106,7 +106,7 @@ class TerminationDBrecord(Record):
 
 
 class TerminationDBImporter(TerminationDBrecord):
-    """Extend with methods to import multiple game headers from PGN files."""
+    """Extend with methods to copy termination names from game records."""
 
     def copy_termination_names_from_games(
         self,

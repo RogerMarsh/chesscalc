@@ -101,7 +101,7 @@ class ModeDBrecord(Record):
 
 
 class ModeDBImporter(ModeDBrecord):
-    """Extend with methods to import multiple game headers from PGN files."""
+    """Extend with methods to copy mode names from game records."""
 
     def copy_mode_names_from_games(
         self,

@@ -131,7 +131,7 @@ class EventDBrecord(Record):
 
 
 class EventDBImporter(EventDBrecord):
-    """Extend with methods to import multiple game headers from PGN files."""
+    """Extend with methods to copy event names from game records."""
 
     def copy_event_names_from_games(
         self,

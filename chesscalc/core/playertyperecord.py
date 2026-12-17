@@ -104,7 +104,7 @@ class PlayerTypeDBrecord(Record):
 
 
 class PlayerTypeDBImporter(PlayerTypeDBrecord):
-    """Extend with methods to import multiple game headers from PGN files."""
+    """Extend with methods to copy player type names from game records."""
 
     def copy_player_type_names_from_games(
         self,

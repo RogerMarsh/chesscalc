@@ -103,7 +103,7 @@ class TimeControlDBrecord(Record):
 
 
 class TimeControlDBImporter(TimeControlDBrecord):
-    """Extend with methods to import multiple game headers from PGN files."""
+    """Extend with methods to copy time control names from game records."""
 
     def copy_time_control_names_from_games(
         self,

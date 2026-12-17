@@ -60,12 +60,18 @@ import solentware_base.core.filespec
 # File description names.
 GAME_FILE_DEF = "game"
 PLAYER_FILE_DEF = "player"
+PLAYER_CODE_FILE_DEF = "codeplayer"
 SELECTION_FILE_DEF = "selection"
 EVENT_FILE_DEF = "event"
+EVENT_CODE_FILE_DEF = "codeevent"
 TIME_FILE_DEF = "time"
+TIME_CODE_FILE_DEF = "codetime"
 MODE_FILE_DEF = "mode"
+MODE_CODE_FILE_DEF = "codemode"
 TERMINATION_FILE_DEF = "termination"
+TERMINATION_CODE_FILE_DEF = "codetermination"
 PLAYERTYPE_FILE_DEF = "typeplayer"
+PLAYERTYPE_CODE_FILE_DEF = "codetype"
 
 # game file fields.
 GAME_FIELD_DEF = GAME_FILE_DEF
@@ -91,6 +97,10 @@ PERSON_ALIAS_FIELD_DEF = "personalias"
 PLAYER_NAME_FIELD_DEF = "playername"
 PERSON_NAME_FIELD_DEF = "personname"
 
+#  player code file fields.
+PLAYER_CODE_FIELD_DEF = "playercode"
+PLAYER_NAME_FIELD_DEF = "playername"
+
 # selection file fields.
 SELECTION_FIELD_DEF = SELECTION_FILE_DEF
 RULE_FIELD_DEF = "rule"
@@ -101,25 +111,45 @@ EVENT_IDENTITY_FIELD_DEF = "eventidentity"
 EVENT_ALIAS_FIELD_DEF = "eventalias"
 EVENT_NAME_FIELD_DEF = "eventname"
 
+# event code file fields.
+EVENT_CODE_FIELD_DEF = "eventcodecode"
+EVENT_NAME_FIELD_DEF = "eventcodename"
+
 # time (limit/control) file fields.
 TIME_FIELD_DEF = TIME_FILE_DEF
 TIME_IDENTITY_FIELD_DEF = "timeidentity"
 TIME_ALIAS_FIELD_DEF = "timealias"
+
+#  time code file fields.
+TIME_CODE_FIELD_DEF = "timecodecode"
+TIME_NAME_FIELD_DEF = "timecodename"
 
 # mode (OTB, Online, ...) file fields.
 MODE_FIELD_DEF = MODE_FILE_DEF
 MODE_IDENTITY_FIELD_DEF = "modeidentity"
 MODE_ALIAS_FIELD_DEF = "modealias"
 
+# mode code file fields.
+MODE_CODE_FIELD_DEF = "modecodecode"
+MODE_NAME_FIELD_DEF = "modecodename"
+
 # termination (Default, Bye, ...) file fields.
 TERMINATION_FIELD_DEF = TERMINATION_FILE_DEF
 TERMINATION_IDENTITY_FIELD_DEF = "terminationidentity"
 TERMINATION_ALIAS_FIELD_DEF = "terminationalias"
 
+# termination code file fields.
+TERMINATION_CODE_FIELD_DEF = "terminationcodecode"
+TERMINATION_NAME_FIELD_DEF = "terminationcodename"
+
 # playertype (human, computer, ...) file fields.
 PLAYERTYPE_FIELD_DEF = PLAYERTYPE_FILE_DEF
 PLAYERTYPE_IDENTITY_FIELD_DEF = "playertypeidentity"
 PLAYERTYPE_ALIAS_FIELD_DEF = "playertypealias"
+
+# playertype code file fields.
+PLAYERTYPE_CODE_FIELD_DEF = "playertypecodecode"
+PLAYERTYPE_NAME_FIELD_DEF = "playertypecodename"
 
 
 class FileSpec(solentware_base.core.filespec.FileSpec):
@@ -136,6 +166,7 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
             use_specification_items=use_specification_items,
             dpt_records=dpt_records,
             **{
+                # Does not need a "GAME_CODE_FILE_DEF".
                 GAME_FILE_DEF: {
                     DDNAME: "GAME",
                     FILE: dptfn(GAME_FILE_DEF),
@@ -217,6 +248,27 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                         fld(PERSON_NAME_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
+                PLAYER_CODE_FILE_DEF: {
+                    DDNAME: "CODEPLYR",
+                    FILE: dptfn(PLAYER_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(PLAYER_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        PLAYER_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(PLAYER_CODE_FIELD_DEF): None,
+                        fld(PLAYER_NAME_FIELD_DEF): {INV: True, ORD: True},
+                    },
+                },
+                # Do not think this needs a "SELECTION_CODE_FILE_DEF".
                 SELECTION_FILE_DEF: {
                     DDNAME: "SLCT",
                     FILE: dptfn(SELECTION_FILE_DEF),
@@ -262,6 +314,26 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                         fld(EVENT_NAME_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
+                EVENT_CODE_FILE_DEF: {
+                    DDNAME: "CODEEVNT",
+                    FILE: dptfn(EVENT_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(EVENT_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        EVENT_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(EVENT_CODE_FIELD_DEF): None,
+                        fld(EVENT_NAME_FIELD_DEF): {INV: True, ORD: True},
+                    },
+                },
                 TIME_FILE_DEF: {
                     DDNAME: "TIME",
                     FILE: dptfn(TIME_FILE_DEF),
@@ -284,6 +356,26 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                         fld(TIME_ALIAS_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
+                TIME_CODE_FILE_DEF: {
+                    DDNAME: "CODETIME",
+                    FILE: dptfn(TIME_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(TIME_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        TIME_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(TIME_CODE_FIELD_DEF): None,
+                        fld(TIME_NAME_FIELD_DEF): {INV: True, ORD: True},
+                    },
+                },
                 MODE_FILE_DEF: {
                     DDNAME: "MODE",
                     FILE: dptfn(MODE_FILE_DEF),
@@ -304,6 +396,26 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                         fld(MODE_FIELD_DEF): None,
                         fld(MODE_IDENTITY_FIELD_DEF): {INV: True, ORD: True},
                         fld(MODE_ALIAS_FIELD_DEF): {INV: True, ORD: True},
+                    },
+                },
+                MODE_CODE_FILE_DEF: {
+                    DDNAME: "CODEMODE",
+                    FILE: dptfn(MODE_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(MODE_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        MODE_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(MODE_CODE_FIELD_DEF): None,
+                        fld(MODE_NAME_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
                 TERMINATION_FILE_DEF: {
@@ -329,6 +441,29 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                             ORD: True,
                         },
                         fld(TERMINATION_ALIAS_FIELD_DEF): {
+                            INV: True,
+                            ORD: True,
+                        },
+                    },
+                },
+                TERMINATION_CODE_FILE_DEF: {
+                    DDNAME: "CODETERM",
+                    FILE: dptfn(TERMINATION_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(TERMINATION_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        TERMINATION_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(TERMINATION_CODE_FIELD_DEF): None,
+                        fld(TERMINATION_NAME_FIELD_DEF): {
                             INV: True,
                             ORD: True,
                         },
@@ -360,6 +495,26 @@ class FileSpec(solentware_base.core.filespec.FileSpec):
                             INV: True,
                             ORD: True,
                         },
+                    },
+                },
+                PLAYERTYPE_CODE_FILE_DEF: {
+                    DDNAME: "CODEPTYP",
+                    FILE: dptfn(PLAYERTYPE_CODE_FILE_DEF),
+                    FILEDESC: {
+                        BRECPPG: 1024,
+                        FILEORG: RRN,
+                    },
+                    BTOD_FACTOR: 20,
+                    BTOD_CONSTANT: 50,
+                    DEFAULT_RECORDS: 4000,
+                    DEFAULT_INCREASE_FACTOR: 0.01,
+                    PRIMARY: fld(PLAYERTYPE_CODE_FIELD_DEF),
+                    SECONDARY: {
+                        PLAYERTYPE_NAME_FIELD_DEF: None,
+                    },
+                    FIELDS: {
+                        fld(PLAYERTYPE_CODE_FIELD_DEF): None,
+                        fld(PLAYERTYPE_NAME_FIELD_DEF): {INV: True, ORD: True},
                     },
                 },
             }
