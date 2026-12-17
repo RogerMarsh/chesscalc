@@ -10,10 +10,9 @@ which 'do nothing' are provided.
 For Symas LMMD it is possible to set an arbitrarly large size and then
 reclaim any unused space by setting an arbitrarly low size.  The size
 determines how large the database can get before giving a 'full' error.
-
 """
 
-from .alldu import get_filespec
+from ..core.filespec import FileSpec
 
 
 class Litedu:
@@ -82,3 +81,16 @@ class Litedu:
 
         """
         return True
+
+
+def get_filespec(**kargs):
+    """Return FileSpec instance with FILEDESCs removed at **kargs request.
+
+    The FILEDESCs are deleted if allowcreate is False, the default.
+    """
+    names = FileSpec(**kargs)
+    if not kargs.get("allowcreate", False):
+        for table_name in names:
+            if FILEDESC in names[table_name]:
+                del names[table_name][FILEDESC]
+    return names

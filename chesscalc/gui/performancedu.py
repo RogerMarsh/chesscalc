@@ -21,7 +21,7 @@ from solentware_base.core import constants as sb_core_constants
 
 from .. import ERROR_LOG, APPLICATION_NAME, REPORT_DIRECTORY
 from ..core import filespec
-from ..shared import alldu
+from ..shared import tabledu
 
 
 class _Reporter:
@@ -256,7 +256,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_players_deferred_update,
+            tabledu.do_players_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -281,7 +281,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_events_deferred_update,
+            tabledu.do_events_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -306,7 +306,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_time_controls_deferred_update,
+            tabledu.do_time_controls_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -331,7 +331,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_terminations_deferred_update,
+            tabledu.do_terminations_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -356,7 +356,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_player_types_deferred_update,
+            tabledu.do_player_types_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -381,7 +381,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_modes_deferred_update,
+            tabledu.do_modes_deferred_update,
             self.deferred_update_module.DatabaseSU,
             self.report_queue,
             self.quit_event,
@@ -451,7 +451,7 @@ class DeferredUpdate(Bindings):
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
             self.database,
-            alldu.do_deferred_update,
+            tabledu.do_deferred_update,
             self.deferred_update_module.Database,
             self.report_queue,
             self.quit_event,
