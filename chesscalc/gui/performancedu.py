@@ -245,156 +245,106 @@ class DeferredUpdate(Bindings):
         self.du_task.process.join()
         self._allow_task = True
 
+    def _deferred_update_stage_start(
+        self, name, method, database_class, file, join_method
+    ):
+        """Start process to update file by method and wait in join_method.
+
+        name is available for reports about the task.
+
+        database_class is the subclass of Database for this task.  It is
+        self.deferred_update_module.Database for the import of games from
+        a PGN file stage, and self.deferred_update_module.DatabaseSU for
+        the following stages.
+
+        join_method will start the next stage after join on the process
+        running method.
+
+        """
+        self._allow_task = False
+        self._task_name = name
+        self.quit_event.clear()
+        self.du_task = DeferredUpdateProcess(
+            self.database,
+            method,
+            database_class,
+            self.report_queue,
+            self.quit_event,
+            self.increases,
+            self.home_directory,
+            self.pgn_directory,
+            file,
+        )
+        self.du_task.process.start()
+        quit_thread = multiprocessing.dummy.DummyProcess(target=join_method)
+        quit_thread.start()
+
     def _deferred_update_import_join(self):
         """Delegate to _deferred_update_stage_join then copy players."""
         self._deferred_update_stage_join()
         self._import_done = True
-
-        # Populate player file with player names from imported games.
-        self._allow_task = False
-        self._task_name = "copy players"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy players",
             tabledu.do_players_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.PLAYER_FILE_DEF,
+            self._deferred_update_copy_players_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_players_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_players_join(self):
         """Delegate to _deferred_update_stage_join then copy events."""
         self._deferred_update_stage_join()
-
-        # Populate player file with event names from imported games.
-        self._allow_task = False
-        self._task_name = "copy events"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy events",
             tabledu.do_events_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.EVENT_FILE_DEF,
+            self._deferred_update_copy_events_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_events_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_events_join(self):
         """Delegate to _deferred_update_stage_join then copy time limits."""
         self._deferred_update_stage_join()
-
-        # Populate player file with time limit names from imported games.
-        self._allow_task = False
-        self._task_name = "copy time limits"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy time limits",
             tabledu.do_time_controls_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
-            filespec.TIME_FILE_DEF,
+            filespec.EVENT_FILE_DEF,
+            self._deferred_update_copy_time_controls_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_time_controls_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_time_controls_join(self):
         """Delegate to _deferred_update_stage_join then copy terminations."""
         self._deferred_update_stage_join()
-
-        # Populate player file with mode names from imported games.
-        self._allow_task = False
-        self._task_name = "copy terminations"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy terminations",
             tabledu.do_terminations_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.TERMINATION_FILE_DEF,
+            self._deferred_update_copy_terminations_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_terminations_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_terminations_join(self):
         """Delegate to _deferred_update_stage_join then copy player types."""
         self._deferred_update_stage_join()
-
-        # Populate player file with mode names from imported games.
-        self._allow_task = False
-        self._task_name = "copy player types"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy player types",
             tabledu.do_player_types_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.PLAYERTYPE_FILE_DEF,
+            self._deferred_update_copy_player_types_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_player_types_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_player_types_join(self):
         """Delegate to _deferred_update_stage_join then copy modes."""
         self._deferred_update_stage_join()
-
-        # Populate player file with mode names from imported games.
-        self._allow_task = False
-        self._task_name = "copy modes"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "copy modes",
             tabledu.do_modes_deferred_update,
             self.deferred_update_module.DatabaseSU,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.MODE_FILE_DEF,
+            self._deferred_update_copy_modes_join,
         )
-        self.du_task.process.start()
-        quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_copy_modes_join
-        )
-        quit_thread.start()
 
     def _deferred_update_copy_modes_join(self):
         """Delegate to _deferred_update_stage_join.
@@ -444,27 +394,13 @@ class DeferredUpdate(Bindings):
             message="".join(("Please confirm the import is to be started.",)),
         ):
             return
-
-        # Import games from a directory tree containing PGN files.
-        self._allow_task = False
-        self._task_name = "import"
-        self.quit_event.clear()
-        self.du_task = DeferredUpdateProcess(
-            self.database,
+        self._deferred_update_stage_start(
+            "import",
             tabledu.do_deferred_update,
             self.deferred_update_module.Database,
-            self.report_queue,
-            self.quit_event,
-            self.increases,
-            self.home_directory,
-            self.pgn_directory,
             filespec.GAME_FILE_DEF,
+            self._deferred_update_import_join,
         )
-        self.du_task.process.start()
-        self.quit_thread = multiprocessing.dummy.DummyProcess(
-            target=self._deferred_update_import_join
-        )
-        self.quit_thread.start()
 
     def _stop_task(self, event=None):
         """Stop task.
