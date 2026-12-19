@@ -7,7 +7,6 @@
 import berkeleydb.db
 
 from solentware_base import berkeleydbdu_database
-from solentware_base.core import _dbdu
 
 from ..shared import dbdu
 from ..shared import alldu
@@ -35,18 +34,4 @@ class Database(alldu.Alldu, dbdu.Dbdu, berkeleydbdu_database.Database):
                 | berkeleydb.db.DB_PRIVATE
             ),
             **kargs
-        )
-
-
-class DatabaseSU(Database):
-    """Provide custom deferred update for chess performance database.
-
-    Cursors can be created to access data which exists before deferred
-    update starts.
-    """
-
-    def database_cursor(self, file, field, keyrange=None, recordset=None):
-        """Override exception raised in _dbdu.Database."""
-        return super(_dbdu.Database, self).database_cursor(
-            file, field, keyrange=keyrange, recordset=recordset
         )

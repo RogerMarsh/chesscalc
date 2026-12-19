@@ -43,7 +43,6 @@ class DeferredUpdateProcess:
 
     def __init__(
         self,
-        database,
         method,
         du_class,
         report_queue,
@@ -54,7 +53,6 @@ class DeferredUpdateProcess:
         du_file,
     ):
         """Provide queues for communication with GUI."""
-        self.database = database
         self.method = method
         self.du_class = du_class
         self.report_queue = report_queue
@@ -130,14 +128,6 @@ class DeferredUpdate(Bindings):
         self._import_done = False
         self._import_job = None
         self._task_name = "estimating"  # Placeholder: no estimating done.
-        self.database = database_class(
-            home_directory,
-            allowcreate=True,
-            sysfolder=os.path.join(
-                home_directory, sb_core_constants.DPT_SYSFUL_FOLDER
-            ),
-            deferupdatefiles={filespec.GAME_FILE_DEF},
-        )
 
         self.root = tkinter.Tk()
         self.root.wm_title(
@@ -245,17 +235,10 @@ class DeferredUpdate(Bindings):
         self.du_task.process.join()
         self._allow_task = True
 
-    def _deferred_update_stage_start(
-        self, name, method, database_class, file, join_method
-    ):
+    def _deferred_update_stage_start(self, name, method, file, join_method):
         """Start process to update file by method and wait in join_method.
 
         name is available for reports about the task.
-
-        database_class is the subclass of Database for this task.  It is
-        self.deferred_update_module.Database for the import of games from
-        a PGN file stage, and self.deferred_update_module.DatabaseSU for
-        the following stages.
 
         join_method will start the next stage after join on the process
         running method.
@@ -265,9 +248,8 @@ class DeferredUpdate(Bindings):
         self._task_name = name
         self.quit_event.clear()
         self.du_task = DeferredUpdateProcess(
-            self.database,
             method,
-            database_class,
+            self.deferred_update_module.Database,
             self.report_queue,
             self.quit_event,
             self.increases,
@@ -286,7 +268,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy players",
             tabledu.do_players_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.PLAYER_FILE_DEF,
             self._deferred_update_copy_players_join,
         )
@@ -297,7 +278,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy events",
             tabledu.do_events_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.EVENT_FILE_DEF,
             self._deferred_update_copy_events_join,
         )
@@ -308,7 +288,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy time limits",
             tabledu.do_time_controls_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.EVENT_FILE_DEF,
             self._deferred_update_copy_time_controls_join,
         )
@@ -319,7 +298,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy terminations",
             tabledu.do_terminations_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.TERMINATION_FILE_DEF,
             self._deferred_update_copy_terminations_join,
         )
@@ -330,7 +308,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy player types",
             tabledu.do_player_types_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.PLAYERTYPE_FILE_DEF,
             self._deferred_update_copy_player_types_join,
         )
@@ -341,7 +318,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "copy modes",
             tabledu.do_modes_deferred_update,
-            self.deferred_update_module.DatabaseSU,
             filespec.MODE_FILE_DEF,
             self._deferred_update_copy_modes_join,
         )
@@ -397,7 +373,6 @@ class DeferredUpdate(Bindings):
         self._deferred_update_stage_start(
             "import",
             tabledu.do_deferred_update,
-            self.deferred_update_module.Database,
             filespec.GAME_FILE_DEF,
             self._deferred_update_import_join,
         )

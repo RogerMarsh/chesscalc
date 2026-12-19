@@ -247,8 +247,7 @@ def do_su_deferred_update(
     Argument pgn_directory is supplied but not used in the games_du_copy()
     call.
 
-    Not implemented: assume du_import() is the relevant function but with
-    DatabaseSU as dbclass.
+    Not implemented: assume du_import() is the relevant function.
 
     """
 
@@ -261,9 +260,7 @@ def do_games_deferred_update(
     Argument pgn_directory is supplied but not used in the games_du_copy()
     call.
 
-    Not implemented: assume games_du_copy() is the relevant function with
-    DatabaseSU as dbclass.
-
+    Not implemented: assume games_du_copy() is the relevant function.
     """
 
 

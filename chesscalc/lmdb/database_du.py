@@ -5,7 +5,6 @@
 """Chess performance database deferred update using Symas LMDB via lmdb."""
 
 from solentware_base import lmdbdu_database
-from solentware_base.core import _lmdbdu
 
 from ..shared import litedu
 from ..shared import alldu
@@ -39,17 +38,3 @@ class Database(alldu.Alldu, litedu.Litedu, lmdbdu_database.Database):
 
         """
         self._set_map_size_above_used_pages_between_transactions(100)
-
-
-class DatabaseSU(Database):
-    """Provide custom deferred update for chess performance database.
-
-    Cursors can be created to access data which exists before deferred
-    update starts.
-    """
-
-    def database_cursor(self, file, field, keyrange=None, recordset=None):
-        """Override exception raised in _lmdbdu.Database."""
-        return super(_lmdbdu.Database, self).database_cursor(
-            file, field, keyrange=keyrange, recordset=recordset
-        )
