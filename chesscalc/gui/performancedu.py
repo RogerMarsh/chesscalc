@@ -17,8 +17,6 @@ from solentware_misc.gui.logtextbase import LogTextBase
 
 from solentware_bind.gui.bindings import Bindings
 
-from solentware_base.core import constants as sb_core_constants
-
 from .. import ERROR_LOG, APPLICATION_NAME, REPORT_DIRECTORY
 from ..core import filespec
 from ..shared import tabledu
@@ -100,7 +98,6 @@ class DeferredUpdate(Bindings):
     def __init__(
         self,
         deferred_update_module=None,
-        database_class=None,
         home_directory=None,
         pgn_directory=None,
         sample=5000,
@@ -261,7 +258,7 @@ class DeferredUpdate(Bindings):
         quit_thread = multiprocessing.dummy.DummyProcess(target=join_method)
         quit_thread.start()
 
-    def _deferred_update_import_join(self):
+    def _join_import_then_start_copy_players(self):
         """Delegate to _deferred_update_stage_join then copy players."""
         self._deferred_update_stage_join()
         self._import_done = True
@@ -269,63 +266,124 @@ class DeferredUpdate(Bindings):
             "copy players",
             tabledu.do_players_deferred_update,
             filespec.PLAYER_FILE_DEF,
-            self._deferred_update_copy_players_join,
+            self._join_copy_players_then_start_copy_events,
         )
 
-    def _deferred_update_copy_players_join(self):
+    def _join_copy_players_then_start_copy_events(self):
         """Delegate to _deferred_update_stage_join then copy events."""
         self._deferred_update_stage_join()
         self._deferred_update_stage_start(
             "copy events",
             tabledu.do_events_deferred_update,
             filespec.EVENT_FILE_DEF,
-            self._deferred_update_copy_events_join,
+            self._join_copy_events_then_start_copy_time_controls,
         )
 
-    def _deferred_update_copy_events_join(self):
+    def _join_copy_events_then_start_copy_time_controls(self):
         """Delegate to _deferred_update_stage_join then copy time limits."""
         self._deferred_update_stage_join()
         self._deferred_update_stage_start(
             "copy time limits",
             tabledu.do_time_controls_deferred_update,
             filespec.EVENT_FILE_DEF,
-            self._deferred_update_copy_time_controls_join,
+            self._join_copy_time_controls_then_start_copy_terminations,
         )
 
-    def _deferred_update_copy_time_controls_join(self):
+    def _join_copy_time_controls_then_start_copy_terminations(self):
         """Delegate to _deferred_update_stage_join then copy terminations."""
         self._deferred_update_stage_join()
         self._deferred_update_stage_start(
             "copy terminations",
             tabledu.do_terminations_deferred_update,
             filespec.TERMINATION_FILE_DEF,
-            self._deferred_update_copy_terminations_join,
+            self._join_copy_terminations_then_start_copy_player_types,
         )
 
-    def _deferred_update_copy_terminations_join(self):
+    def _join_copy_terminations_then_start_copy_player_types(self):
         """Delegate to _deferred_update_stage_join then copy player types."""
         self._deferred_update_stage_join()
         self._deferred_update_stage_start(
             "copy player types",
             tabledu.do_player_types_deferred_update,
             filespec.PLAYERTYPE_FILE_DEF,
-            self._deferred_update_copy_player_types_join,
+            self._join_copy_player_types_then_start_copy_modes,
         )
 
-    def _deferred_update_copy_player_types_join(self):
+    def _join_copy_player_types_then_start_copy_modes(self):
         """Delegate to _deferred_update_stage_join then copy modes."""
         self._deferred_update_stage_join()
         self._deferred_update_stage_start(
             "copy modes",
             tabledu.do_modes_deferred_update,
             filespec.MODE_FILE_DEF,
-            self._deferred_update_copy_modes_join,
+            self._join_copy_modes_then_start_register_players,
         )
 
-    def _deferred_update_copy_modes_join(self):
+    def _join_copy_modes_then_start_register_players(self):
+        """Delegate to _deferred_update_stage_join then register players."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register players",
+            tabledu.do_register_players_deferred_update,
+            filespec.PLAYER_CODE_FILE_DEF,
+            self._join_register_players_then_start_register_events,
+        )
+
+    def _join_register_players_then_start_register_events(self):
+        """Delegate to _deferred_update_stage_join then register events."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register events",
+            tabledu.do_register_events_deferred_update,
+            filespec.EVENT_CODE_FILE_DEF,
+            self._join_register_events_then_start_register_time_controls,
+        )
+
+    def _join_register_events_then_start_register_time_controls(self):
+        """Delegate to _deferred_update_stage_join then register times."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register time limits",
+            tabledu.do_register_time_controls_deferred_update,
+            filespec.TIME_CODE_FILE_DEF,
+            self._join_register_time_controls_then_start_register_terminations,
+        )
+
+    def _join_register_time_controls_then_start_register_terminations(self):
+        """Delegate _deferred_update_stage_join then register terminations."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register terminations",
+            tabledu.do_register_terminations_deferred_update,
+            filespec.TERMINATION_CODE_FILE_DEF,
+            self._join_register_terminations_then_start_register_player_types,
+        )
+
+    def _join_register_terminations_then_start_register_player_types(self):
+        """Delegate to _deferred_update_stage_join then register types."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register player types",
+            tabledu.do_register_player_types_deferred_update,
+            filespec.PLAYERTYPE_CODE_FILE_DEF,
+            self._join_register_player_types_then_start_register_modes,
+        )
+
+    def _join_register_player_types_then_start_register_modes(self):
+        """Delegate to _deferred_update_stage_join then register modes."""
+        self._deferred_update_stage_join()
+        self._deferred_update_stage_start(
+            "register modes",
+            tabledu.do_register_modes_deferred_update,
+            filespec.MODE_CODE_FILE_DEF,
+            self._join_register_modes,
+        )
+
+    def _join_register_modes(self):
         """Delegate to _deferred_update_stage_join.
 
-        Copy playing modes is final deferred update copy action.
+        Register playing modes is final deferred update copy and register
+        action.
 
         """
         self._deferred_update_stage_join()
@@ -374,7 +432,7 @@ class DeferredUpdate(Bindings):
             "import",
             tabledu.do_deferred_update,
             filespec.GAME_FILE_DEF,
-            self._deferred_update_import_join,
+            self._join_import_then_start_copy_players,
         )
 
     def _stop_task(self, event=None):

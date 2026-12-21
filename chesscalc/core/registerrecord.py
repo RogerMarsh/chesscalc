@@ -1,11 +1,22 @@
-# identityrecord.py
+# registerrecord.py
 # Copyright 2026 Roger Marsh
 # Licence: See LICENCE (BSD licence)
 
-"""Record definition classes for PGN tag value codes.
+"""Record definition classes for PGN tag value registers.
 
-The identity attribute for each event, mode, player, playertype,
-termination. timecontrol, and type, record is given a unique indentifier,
+The register for each event, mode, player, playertype, termination,
+timecontrol, and type, value encountered in all imported PGN files.
+
+For database engines other than dpt-dbms there will be one file for games,
+one file each for the PGN tag values indexing the games, and one register
+file each for the PGN tag value files.
+
+For dpt-dbms there may be several sets of game and PGN tag value files, but
+only one register file for each set.  Depending on the composition of the
+dpt-dbms groups the values in the register may not correspond to an entry
+present in the current composition of the relevant group.  It is possible
+an entry in a register corresponds to an entry in more than one file in the
+relevant group.
 """
 
 from solentware_base.core.record import KeyData
@@ -16,40 +27,40 @@ from solentware_base.core.segmentsize import SegmentSize
 from . import filespec
 
 
-class IdentityDBkey(KeyData):
-    """Primary key of identity."""
+class RegisterDBkey(KeyData):
+    """Primary key of registered identity."""
 
 
-class IdentityDBvalue(ValueList):
-    """Identity data."""
+class RegisterDBvalue(ValueList):
+    """Registered identity data."""
 
     attributes = {}
     _attribute_order = ()
     assert set(_attribute_order) == set(attributes)
 
     def __init__(self):
-        """Customise ValueList for identity data."""
+        """Customise ValueList for registered identity data."""
         super().__init__()
         self.name = None
-        self.code = None
+        self.name_field = None
 
     def empty(self):
         """(Re)Initialize value attribute."""
         self.name = None
-        self.code = None
+        self.name_field = None
 
     def pack(self):
-        """Generate identity record and index data."""
+        """Generate register record and index data."""
         val = super().pack()
         index = val[1]
-        index[filespec.NAME_FIELD_DEF] = [self.name]
+        index[self.name_field] = [self.name]
         return val
 
 
-class IdentityDBrecord(Record):
-    """Customise Record with IdentityDBkey and IdentityDBvalue by default."""
+class RegisterDBrecord(Record):
+    """Customise Record with RegisterDBkey and RegisterDBvalue by default."""
 
-    def __init__(self, keyclass=IdentityDBkey, valueclass=IdentityDBvalue):
+    def __init__(self, keyclass=RegisterDBkey, valueclass=RegisterDBvalue):
         """Delegate with keyclass and valueclass arguments."""
         super().__init__(keyclass, valueclass)
 
@@ -62,7 +73,7 @@ class IdentityDBrecord(Record):
             if datasource.primary:
                 return [(srkey, self.srvalue)]
             dbname = datasource.dbname
-            if dbname == filespec.NAME_FIELD_DEF:
+            if dbname == self.value.name_field:
                 return [(self.value.name, srkey)]
             return []
         except:  # pycodestyle E722: pylint is happy with following 'raise'.
@@ -71,7 +82,7 @@ class IdentityDBrecord(Record):
             raise
 
 
-class _IdentityDBImporter(IdentityDBrecord):
+class _RegisterDBImporter(RegisterDBrecord):
     """Extend with methods to register names copied from game records.
 
     A code<name> table exists for each <name> table created from imported
@@ -83,12 +94,13 @@ class _IdentityDBImporter(IdentityDBrecord):
     file_def = None
     field_def = None
     code_file_def = None
+    code_field_def = None
     reportname = None
 
-    def create_tag_value_identity_codes(
+    def create_tag_value_register_codes(
         self, database, reporter=None, quit_event=None, **kwargs
     ):
-        """Return True if create tag value identity codes file succeeds.
+        """Return True if create tag value register codes file succeeds.
 
         quit_event allows the import to be interrupted by passing an Event
         instance which get queried after processing each tag value.
@@ -99,11 +111,13 @@ class _IdentityDBImporter(IdentityDBrecord):
         file_def = self.file_def
         field_def = self.field_def
         code_file_def = self.code_file_def
+        code_field_def = self.code_field_def
         reportname = self.reportname
         if reporter is not None:
             reporter.append_text(reportname.join(("Register ", " names")))
         cursor = database.database_cursor(file_def, field_def)
         value = self.value
+        value.name_field = code_field_def
         db_segment_size = SegmentSize.db_segment_size
         name_count = 0
         onfile_count = 0
@@ -123,8 +137,8 @@ class _IdentityDBImporter(IdentityDBrecord):
                     reporter.append_text("Copy stopped.")
                 return False
             recordlist_key = database.recordlist_key(
-                file_def,
-                field_def,
+                code_file_def,
+                code_field_def,
                 key=database.encode_record_selector(this_record),
             )
             if recordlist_key.count_records():
@@ -150,7 +164,7 @@ class _IdentityDBImporter(IdentityDBrecord):
                     reporter.append_text(
                         "".join(
                             (
-                                reportname.title,
+                                reportname.title(),
                                 " ",
                                 value.name,
                                 " is registered as ",
@@ -195,55 +209,61 @@ class _IdentityDBImporter(IdentityDBrecord):
         return True
 
 
-class EventIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Event table."""
+class EventRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Event table."""
 
     file_def = filespec.EVENT_FILE_DEF
-    field_def = filespec.EVENT_FIELD_DEF
+    field_def = filespec.EVENT_IDENTITY_FIELD_DEF
     code_file_def = filespec.EVENT_CODE_FILE_DEF
+    code_field_def = filespec.EVENT_NAME_FIELD_DEF
     reportname = filespec.EVENT_FILE_DEF
 
 
-class PlayerIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Player table."""
+class PlayerRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Player table."""
 
     file_def = filespec.PLAYER_FILE_DEF
-    field_def = filespec.PLAYER_FIELD_DEF
+    field_def = filespec.PLAYER_IDENTITY_FIELD_DEF
     code_file_def = filespec.PLAYER_CODE_FILE_DEF
+    code_field_def = filespec.PLAYER_NAME_FIELD_DEF
     reportname = filespec.PLAYER_FILE_DEF
 
 
-class TimeIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Time Control table."""
+class TimeRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Time Control table."""
 
     file_def = filespec.TIME_FILE_DEF
-    field_def = filespec.TIME_FIELD_DEF
+    field_def = filespec.TIME_IDENTITY_FIELD_DEF
     code_file_def = filespec.TIME_CODE_FILE_DEF
+    code_field_def = filespec.TIME_NAME_FIELD_DEF
     reportname = "time control"
 
 
-class ModeIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Playing Mode table."""
+class ModeRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Playing Mode table."""
 
     file_def = filespec.MODE_FILE_DEF
-    field_def = filespec.MODE_FIELD_DEF
+    field_def = filespec.MODE_IDENTITY_FIELD_DEF
     code_file_def = filespec.MODE_CODE_FILE_DEF
+    code_field_def = filespec.MODE_NAME_FIELD_DEF
     reportname = filespec.MODE_FILE_DEF
 
 
-class TerminationIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Termination table."""
+class TerminationRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Termination table."""
 
     file_def = filespec.TERMINATION_FILE_DEF
     field_def = filespec.TERMINATION_IDENTITY_FIELD_DEF
     code_file_def = filespec.TERMINATION_CODE_FILE_DEF
+    code_field_def = filespec.TERMINATION_NAME_FIELD_DEF
     reportname = filespec.TERMINATION_FILE_DEF
 
 
-class PlayerTypeIdentityDBImporter(_IdentityDBImporter):
-    """Configure _IdentityDBImporter for Player Type table."""
+class PlayerTypeRegisterDBImporter(_RegisterDBImporter):
+    """Configure _RegisterDBImporter for Player Type table."""
 
     file_def = filespec.PLAYERTYPE_FILE_DEF
-    field_def = filespec.PLAYERTYPE_FIELD_DEF
+    field_def = filespec.PLAYERTYPE_IDENTITY_FIELD_DEF
     code_file_def = filespec.PLAYERTYPE_CODE_FILE_DEF
+    code_field_def = filespec.PLAYERTYPE_NAME_FIELD_DEF
     reportname = "player type"

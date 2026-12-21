@@ -73,7 +73,6 @@ def rundu(
 
     deferred_update = performancedu.DeferredUpdate(
         deferred_update_module=database_module,
-        database_class=database_module.Database,
         home_directory=home_directory,
         pgn_directory=pgn_directory,
     )

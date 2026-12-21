@@ -15,6 +15,7 @@ from ..core import gamerecord
 from ..core import moderecord
 from ..core import playerrecord
 from ..core import playertyperecord
+from ..core import registerrecord
 from ..core import selectorrecord
 from ..core import terminationrecord
 from ..core import timecontrolrecord
@@ -264,282 +265,290 @@ def do_games_deferred_update(
     """
 
 
-def players_du_copy(
-    cdb,
-    file=None,
-    reporter=None,
-    quit_event=None,
-    increases=None,
-):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = playerrecord.PlayerDBImporter()
-    for key in cdb.table.keys():
-        if key == file:
-            if increases is None:
-                counts = [0, 0]
-            else:
-                counts = [increases[0], increases[1]]
-            cdb.increase_database_record_capacity(files={key: counts})
-            _du_report_increases(reporter, key, counts)
-            break
-    else:
-        if reporter is not None:
-            reporter.append_text_only("")
-            reporter.append_text(
-                repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
-                )
-            )
-            reporter.append_text_only("")
-        return
-    cdb.set_defer_update()
-    # cdb.start_transaction()
-    try:
-        if not importer.copy_player_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
-            cdb.backout()
-            return
-        if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
-            reporter.append_text_only("")
-        cdb.do_final_segment_deferred_updates()
-    except Exception as exc:
-        _report_exception(cdb, reporter, exc)
-        raise
-    cdb.unset_defer_update()
-    # cdb.commit()
-
-
 def do_players_deferred_update(
-    dbpath, dbclass, pgn_directory, *args, file=None, **kwargs
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
 ):
-    """Open database, delegate to players_du_copy, and close database.
+    """Open database, delegate to _du_copy_names, and close database.
 
-    Argument pgn_directory is supplied but not used in the players_du_copy()
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
     call.
 
     """
     cdb = _create_database_sysful(dbpath, dbclass)
     cdb.open_database()
-    players_du_copy(cdb, *args, file=file, **kwargs)
+    importer = playerrecord.PlayerDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_player_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
     cdb.close_database()
-
-
-def events_du_copy(
-    cdb,
-    file=None,
-    reporter=None,
-    quit_event=None,
-    increases=None,
-):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = eventrecord.EventDBImporter()
-    for key in cdb.table.keys():
-        if key == file:
-            if increases is None:
-                counts = [0, 0]
-            else:
-                counts = [increases[0], increases[1]]
-            cdb.increase_database_record_capacity(files={key: counts})
-            _du_report_increases(reporter, key, counts)
-            break
-    else:
-        if reporter is not None:
-            reporter.append_text_only("")
-            reporter.append_text(
-                repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
-                )
-            )
-            reporter.append_text_only("")
-        return
-    cdb.set_defer_update()
-    # cdb.start_transaction()
-    try:
-        if not importer.copy_event_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
-            cdb.backout()
-            return
-        if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
-            reporter.append_text_only("")
-        cdb.do_final_segment_deferred_updates()
-    except Exception as exc:
-        _report_exception(cdb, reporter, exc)
-        raise
-    cdb.unset_defer_update()
-    # cdb.commit()
 
 
 def do_events_deferred_update(
-    dbpath, dbclass, pgn_directory, *args, file=None, **kwargs
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
 ):
-    """Open database, delegate to events_du_copy, and close database.
+    """Open database, delegate to _du_copy_names, and close database.
 
-    Argument pgn_directory is supplied but not used in the events_du_copy()
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
     call.
 
     """
     cdb = _create_database_sysful(dbpath, dbclass)
     cdb.open_database()
-    events_du_copy(cdb, *args, file=file, **kwargs)
+    importer = eventrecord.EventDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_event_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
     cdb.close_database()
-
-
-def time_controls_du_copy(
-    cdb,
-    file=None,
-    reporter=None,
-    quit_event=None,
-    increases=None,
-):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = timecontrolrecord.TimeControlDBImporter()
-    for key in cdb.table.keys():
-        if key == file:
-            if increases is None:
-                counts = [0, 0]
-            else:
-                counts = [increases[0], increases[1]]
-            cdb.increase_database_record_capacity(files={key: counts})
-            _du_report_increases(reporter, key, counts)
-            break
-    else:
-        if reporter is not None:
-            reporter.append_text_only("")
-            reporter.append_text(
-                repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
-                )
-            )
-            reporter.append_text_only("")
-        return
-    cdb.set_defer_update()
-    # cdb.start_transaction()
-    try:
-        if not importer.copy_time_control_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
-            cdb.backout()
-            return
-        if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
-            reporter.append_text_only("")
-        cdb.do_final_segment_deferred_updates()
-    except Exception as exc:
-        _report_exception(cdb, reporter, exc)
-        raise
-    cdb.unset_defer_update()
-    # cdb.commit()
 
 
 def do_time_controls_deferred_update(
-    dbpath, dbclass, pgn_directory, *args, file=None, **kwargs
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
 ):
-    """Open database, delegate to time_controls_du_copy, and close database.
+    """Open database, delegate to _du_copy_names, and close database.
 
-    Argument pgn_directory is supplied but not used in the
-    time_controls_du_copy() call.
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
 
     """
     cdb = _create_database_sysful(dbpath, dbclass)
     cdb.open_database()
-    time_controls_du_copy(cdb, *args, file=file, **kwargs)
+    importer = timecontrolrecord.TimeControlDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_time_control_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
     cdb.close_database()
 
 
-def modes_du_copy(
-    cdb,
-    file=None,
-    reporter=None,
-    quit_event=None,
-    increases=None,
-):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = moderecord.ModeDBImporter()
-    for key in cdb.table.keys():
-        if key == file:
-            if increases is None:
-                counts = [0, 0]
-            else:
-                counts = [increases[0], increases[1]]
-            cdb.increase_database_record_capacity(files={key: counts})
-            _du_report_increases(reporter, key, counts)
-            break
-    else:
-        if reporter is not None:
-            reporter.append_text_only("")
-            reporter.append_text(
-                repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
-                )
-            )
-            reporter.append_text_only("")
-        return
-    cdb.set_defer_update()
-    # cdb.start_transaction()
-    try:
-        if not importer.copy_mode_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
-            cdb.backout()
-            return
-        if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
-            reporter.append_text_only("")
-        cdb.do_final_segment_deferred_updates()
-    except Exception as exc:
-        _report_exception(cdb, reporter, exc)
-        raise
-    cdb.unset_defer_update()
-    # cdb.commit()
-
-
 def do_modes_deferred_update(
-    dbpath,
-    dbclass,
-    pgn_directory,
-    *args,
-    reporter=None,
-    file=None,
-    **kwargs,
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
 ):
-    """Open database, delegate to modes_du_copy, and close database.
+    """Open database, delegate to _du_copy_names, and close database.
 
-    Argument pgn_directory is supplied but not used in the modes_du_copy()
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
     call.
-
-    This is final copy stage so report finished when database is closed.
 
     """
     cdb = _create_database_sysful(dbpath, dbclass)
     cdb.open_database()
-    modes_du_copy(cdb, *args, reporter=reporter, file=file, **kwargs)
+    importer = moderecord.ModeDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_mode_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_terminations_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the
+    _du_copy_names() call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = terminationrecord.TerminationDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_termination_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_player_types_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, file=None, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the
+    _du_copy_names() call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = playertyperecord.PlayerTypeDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.copy_player_type_names_from_games,
+        *args,
+        file=file,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_register_players_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.PlayerRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_register_events_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.EventRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_register_time_controls_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.TimeRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_register_modes_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    This is final register stage so report finished when database is closed.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.ModeRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
     cdb.close_database()
     if reporter is not None:
         reporter.append_text("Import finished.")
         reporter.append_text_only("")
 
 
-def terminations_du_copy(
+def do_register_terminations_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.TerminationRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def do_register_player_types_deferred_update(
+    dbpath, dbclass, pgn_directory, *args, reporter=None, **kwargs
+):
+    """Open database, delegate to _du_copy_names, and close database.
+
+    Argument pgn_directory is supplied but not used in the _du_copy_names()
+    call.
+
+    """
+    cdb = _create_database_sysful(dbpath, dbclass)
+    cdb.open_database()
+    importer = registerrecord.PlayerTypeRegisterDBImporter()
+    _du_copy_names(
+        cdb,
+        importer.create_tag_value_register_codes,
+        *args,
+        reporter=reporter,
+        **kwargs,
+    )
+    cdb.close_database()
+
+
+def _du_copy_names(
     cdb,
+    importer_method,
     file=None,
     reporter=None,
     quit_event=None,
     increases=None,
 ):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = terminationrecord.TerminationDBImporter()
+    """Copy names from games in cdb imported from files in pgn_directory."""
     for key in cdb.table.keys():
         if key == file:
             if increases is None:
@@ -554,109 +563,26 @@ def terminations_du_copy(
             reporter.append_text_only("")
             reporter.append_text(
                 repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
+                    ("Unable to copy to ", ": not found in database.")
                 )
             )
             reporter.append_text_only("")
         return
     cdb.set_defer_update()
-    # cdb.start_transaction()
     try:
-        if not importer.copy_termination_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
+        if not importer_method(cdb, reporter=reporter, quit_event=quit_event):
             cdb.backout()
             return
         if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
-            reporter.append_text_only("")
-        cdb.do_final_segment_deferred_updates()
-    except Exception as exc:
-        _report_exception(cdb, reporter, exc)
-        raise
-    cdb.unset_defer_update()
-    # cdb.commit()
-
-
-def do_terminations_deferred_update(
-    dbpath, dbclass, pgn_directory, *args, file=None, **kwargs
-):
-    """Open database, delegate to terminations_du_copy, and close database.
-
-    Argument pgn_directory is supplied but not used in the
-    terminations_du_copy() call.
-
-    """
-    cdb = _create_database_sysful(dbpath, dbclass)
-    cdb.open_database()
-    terminations_du_copy(cdb, *args, file=file, **kwargs)
-    cdb.close_database()
-
-
-def player_types_du_copy(
-    cdb,
-    file=None,
-    reporter=None,
-    quit_event=None,
-    increases=None,
-):
-    """Import games from files in pgn_directory into open database cdb."""
-    importer = playertyperecord.PlayerTypeDBImporter()
-    for key in cdb.table.keys():
-        if key == file:
-            if increases is None:
-                counts = [0, 0]
-            else:
-                counts = [increases[0], increases[1]]
-            cdb.increase_database_record_capacity(files={key: counts})
-            _du_report_increases(reporter, key, counts)
-            break
-    else:
-        if reporter is not None:
-            reporter.append_text_only("")
             reporter.append_text(
-                repr(file).join(
-                    ("Unable to copy to '", "': not found in database.")
-                )
+                repr(file).join(("Finishing copy ", " names: please wait."))
             )
-            reporter.append_text_only("")
-        return
-    cdb.set_defer_update()
-    # cdb.start_transaction()
-    try:
-        if not importer.copy_player_type_names_from_games(
-            cdb,
-            reporter=reporter,
-            quit_event=quit_event,
-        ):
-            cdb.backout()
-            return
-        if reporter is not None:
-            reporter.append_text("Finishing copy: please wait.")
             reporter.append_text_only("")
         cdb.do_final_segment_deferred_updates()
     except Exception as exc:
         _report_exception(cdb, reporter, exc)
         raise
     cdb.unset_defer_update()
-    # cdb.commit()
-
-
-def do_player_types_deferred_update(
-    dbpath, dbclass, pgn_directory, *args, file=None, **kwargs
-):
-    """Open database, delegate to player_types_du_copy, and close database.
-
-    Argument pgn_directory is supplied but not used in the
-    player_types_du_copy() call.
-
-    """
-    cdb = _create_database_sysful(dbpath, dbclass)
-    cdb.open_database()
-    player_types_du_copy(cdb, *args, file=file, **kwargs)
-    cdb.close_database()
 
 
 def _create_database_sysful(dbpath, dbclass):
