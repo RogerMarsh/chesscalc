@@ -21,14 +21,14 @@ class GridLocator(gridbindings.GridBindings, datagrid.DataGridReadOnly):
     displayed in the DataGrid instance.
     """
 
-    def __init__(self, **kwargs):
+    def __init__(self, suppress_vsbar_slider=True, **kwargs):
         """Extend, define the data displayed from the playing Mode record.
 
         datagrid is a subclass of solentware_grid.datagrid.DataGrid.
-        kwargs is passed to the superclass.
+        suppress_vsbar_slider and kwargs are passed to the superclass.
 
         """
-        super().__init__(**kwargs)
+        super().__init__(suppress_vsbar_slider=suppress_vsbar_slider, **kwargs)
         self._char = ""
         self.scroller = tkinter.ttk.Entry(master=self.parent)
         self.vsbar.configure(takefocus=tkinter.FALSE)
