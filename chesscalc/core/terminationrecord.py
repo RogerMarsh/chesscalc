@@ -10,6 +10,7 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
+from . import utilities
 
 
 class TerminationDBkey(KeyData):
@@ -71,6 +72,24 @@ class TerminationDBvalue(ValueList):
         index[filespec.TERMINATION_ALIAS_FIELD_DEF] = [self.alias_index_key()]
         index[filespec.TERMINATION_IDENTITY_FIELD_DEF] = [self.alias]
         return val
+
+    def lookup_alias_on_register(self, database):
+        """Return termination alias's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.TERMINATION_CODE_FILE_DEF,
+            filespec.TERMINATION_NAME_FIELD_DEF,
+            self.alias,
+        )
+
+    def lookup_identity_on_register(self, database):
+        """Return termination identity's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.TERMINATION_CODE_FILE_DEF,
+            filespec.TERMINATION_NAME_FIELD_DEF,
+            self.identity,
+        )
 
 
 class TerminationDBrecord(Record):

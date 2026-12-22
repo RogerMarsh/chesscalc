@@ -61,8 +61,16 @@ class TimeControlsRow(timecontrolrecord.TimeControlDBrecord, datarow.DataRow):
         return super().grid_row(
             textitems=(
                 value.timecontrol if value.timecontrol is not None else "",
-                value.alias if value.alias is not None else "",
-                value.identity if value.identity is not None else "",
+                (
+                    value.lookup_alias_on_register(self.database)
+                    if value.alias is not None
+                    else ""
+                ),
+                (
+                    value.lookup_identity_on_register(self.database)
+                    if value.identity is not None
+                    else ""
+                ),
             ),
             **kargs
         )

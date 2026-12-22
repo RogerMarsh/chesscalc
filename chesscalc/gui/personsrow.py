@@ -87,8 +87,16 @@ class PersonsRow(playerrecord.PlayerDBrecord, datarow.DataRow):
                 value.stage if value.stage is not None else "",
                 value.team if value.team is not None else "",
                 value.type if value.type is not None else "",
-                value.alias if value.alias is not None else "",
-                value.identity if value.identity is not None else "",
+                (
+                    value.lookup_alias_on_register(self.database)
+                    if value.alias is not None
+                    else ""
+                ),
+                (
+                    value.lookup_identity_on_register(self.database)
+                    if value.identity is not None
+                    else ""
+                ),
             ),
             **kargs
         )

@@ -2,13 +2,13 @@
 # Copyright 2023 Roger Marsh
 # Licence: See LICENCE (BSD licence)
 
-"""This module provides classes for handling PGN dates."""
+"""This module defines various classes and functions."""
 
 from solentware_misc.core import utilities
 
 
 class AppSysDate(utilities.AppSysDate):
-    """Override superclass list of allowed date_formats.
+    """Override to provide allowed date formats including PGN formats.
 
     PGN style formats, '.' separators, are moved to start of list, and the
     format defined in the PGN standard, 'yyyy.mm.dd' is added.
@@ -35,3 +35,26 @@ class AppSysDate(utilities.AppSysDate):
         "%m/%d/%Y",  # 11/30/2006
         "%m/%d/%y",  # 11/30/06
     )
+
+
+def lookup_register(database, file, field, key):
+    """Return key's number on register in file and field, or None.
+
+    The registers have identical structure but the file and field names
+    are different.
+
+    """
+    recordlist = database.recordlist_key(
+        file, field, key=database.encode_record_selector(key)
+    )
+    try:
+        cursor = recordlist.create_recordsetbase_cursor()
+        try:
+            record = cursor.first()
+            if record is None:
+                return "Not in register"
+            return record[0]
+        finally:
+            cursor.close()
+    finally:
+        recordlist.close()

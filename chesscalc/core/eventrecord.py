@@ -15,6 +15,7 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
+from . import utilities
 
 
 class EventDBkey(KeyData):
@@ -99,6 +100,24 @@ class EventDBvalue(ValueList):
         index[filespec.EVENT_IDENTITY_FIELD_DEF] = [self.alias]
         index[filespec.EVENT_NAME_FIELD_DEF] = [self.event]
         return val
+
+    def lookup_alias_on_register(self, database):
+        """Return event alias's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.EVENT_CODE_FILE_DEF,
+            filespec.EVENT_NAME_FIELD_DEF,
+            self.alias,
+        )
+
+    def lookup_identity_on_register(self, database):
+        """Return event identity's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.EVENT_CODE_FILE_DEF,
+            filespec.EVENT_NAME_FIELD_DEF,
+            self.identity,
+        )
 
 
 class EventDBrecord(Record):

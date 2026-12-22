@@ -99,7 +99,7 @@ PERSON_NAME_FIELD_DEF = "personname"
 
 #  player code file fields.
 PLAYER_CODE_FIELD_DEF = "playercode"
-PLAYER_NAME_FIELD_DEF = "playername"
+# PLAYER_NAME_FIELD_DEF = "playername"  # Already defined.
 
 # selection file fields.
 SELECTION_FIELD_DEF = SELECTION_FILE_DEF
@@ -112,8 +112,8 @@ EVENT_ALIAS_FIELD_DEF = "eventalias"
 EVENT_NAME_FIELD_DEF = "eventname"
 
 # event code file fields.
-EVENT_CODE_FIELD_DEF = "eventcodecode"
-EVENT_NAME_FIELD_DEF = "eventcodename"
+EVENT_CODE_FIELD_DEF = "eventcode"
+# EVENT_NAME_FIELD_DEF = "eventname"  # Already defined.
 
 # time (limit/control) file fields.
 TIME_FIELD_DEF = TIME_FILE_DEF
@@ -121,8 +121,8 @@ TIME_IDENTITY_FIELD_DEF = "timeidentity"
 TIME_ALIAS_FIELD_DEF = "timealias"
 
 #  time code file fields.
-TIME_CODE_FIELD_DEF = "timecodecode"
-TIME_NAME_FIELD_DEF = "timecodename"
+TIME_CODE_FIELD_DEF = "timecode"
+TIME_NAME_FIELD_DEF = "timename"
 
 # mode (OTB, Online, ...) file fields.
 MODE_FIELD_DEF = MODE_FILE_DEF
@@ -130,8 +130,8 @@ MODE_IDENTITY_FIELD_DEF = "modeidentity"
 MODE_ALIAS_FIELD_DEF = "modealias"
 
 # mode code file fields.
-MODE_CODE_FIELD_DEF = "modecodecode"
-MODE_NAME_FIELD_DEF = "modecodename"
+MODE_CODE_FIELD_DEF = "modecode"
+MODE_NAME_FIELD_DEF = "modename"
 
 # termination (Default, Bye, ...) file fields.
 TERMINATION_FIELD_DEF = TERMINATION_FILE_DEF
@@ -139,8 +139,8 @@ TERMINATION_IDENTITY_FIELD_DEF = "terminationidentity"
 TERMINATION_ALIAS_FIELD_DEF = "terminationalias"
 
 # termination code file fields.
-TERMINATION_CODE_FIELD_DEF = "terminationcodecode"
-TERMINATION_NAME_FIELD_DEF = "terminationcodename"
+TERMINATION_CODE_FIELD_DEF = "terminationcode"
+TERMINATION_NAME_FIELD_DEF = "terminationname"
 
 # playertype (human, computer, ...) file fields.
 PLAYERTYPE_FIELD_DEF = PLAYERTYPE_FILE_DEF
@@ -148,8 +148,8 @@ PLAYERTYPE_IDENTITY_FIELD_DEF = "playertypeidentity"
 PLAYERTYPE_ALIAS_FIELD_DEF = "playertypealias"
 
 # playertype code file fields.
-PLAYERTYPE_CODE_FIELD_DEF = "playertypecodecode"
-PLAYERTYPE_NAME_FIELD_DEF = "playertypecodename"
+PLAYERTYPE_CODE_FIELD_DEF = "playertypecode"
+PLAYERTYPE_NAME_FIELD_DEF = "playertypename"
 
 
 class FileSpec(solentware_base.core.filespec.FileSpec):

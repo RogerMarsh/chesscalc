@@ -10,6 +10,7 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
+from . import utilities
 
 
 class PlayerTypeDBkey(KeyData):
@@ -71,6 +72,24 @@ class PlayerTypeDBvalue(ValueList):
         index[filespec.PLAYERTYPE_ALIAS_FIELD_DEF] = [self.alias_index_key()]
         index[filespec.PLAYERTYPE_IDENTITY_FIELD_DEF] = [self.alias]
         return val
+
+    def lookup_alias_on_register(self, database):
+        """Return player type alias's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.PLAYERTYPE_CODE_FILE_DEF,
+            filespec.PLAYERTYPE_NAME_FIELD_DEF,
+            self.alias,
+        )
+
+    def lookup_identity_on_register(self, database):
+        """Return player type identity's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.PLAYERTYPE_CODE_FILE_DEF,
+            filespec.PLAYERTYPE_NAME_FIELD_DEF,
+            self.identity,
+        )
 
 
 class PlayerTypeDBrecord(Record):

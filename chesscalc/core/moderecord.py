@@ -10,6 +10,7 @@ from solentware_base.core.record import Record
 from solentware_base.core.segmentsize import SegmentSize
 
 from . import filespec
+from . import utilities
 
 
 class ModeDBkey(KeyData):
@@ -71,6 +72,24 @@ class ModeDBvalue(ValueList):
         index[filespec.MODE_ALIAS_FIELD_DEF] = [self.alias_index_key()]
         index[filespec.MODE_IDENTITY_FIELD_DEF] = [self.alias]
         return val
+
+    def lookup_alias_on_register(self, database):
+        """Return playing mode alias's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.MODE_CODE_FILE_DEF,
+            filespec.MODE_NAME_FIELD_DEF,
+            self.alias,
+        )
+
+    def lookup_identity_on_register(self, database):
+        """Return playing mode identity's number on register or None."""
+        return utilities.lookup_register(
+            database,
+            filespec.MODE_CODE_FILE_DEF,
+            filespec.MODE_NAME_FIELD_DEF,
+            self.identity,
+        )
 
 
 class ModeDBrecord(Record):
