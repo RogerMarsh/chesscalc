@@ -727,7 +727,7 @@ class Rule(Bindings):
                 messages.append("No player type identity for name")
                 answer["validate"] = False
         if event_identities:
-            for identity in event_identities.split():
+            for identity in event_identities.split("\n"):
                 name = name_lookup.get_event_name_from_identity(
                     self._database, identity
                 )
@@ -776,13 +776,6 @@ class Rule(Bindings):
         answer,
     ):
         """Return True if valid values for update or calculate are set."""
-        if player_identity and not player_identity.isdigit():
-            tkinter.messagebox.showinfo(
-                parent=self.frame,
-                title=title,
-                message="Player identity must contain digits only",
-            )
-            return False
         if (from_date and not to_date) or (not from_date and to_date):
             tkinter.messagebox.showinfo(
                 parent=self.frame,
@@ -841,33 +834,6 @@ class Rule(Bindings):
                         )
                     ),
                 )
-        if time_control_identity and not time_control_identity.isdigit():
-            tkinter.messagebox.showinfo(
-                parent=self.frame,
-                title=title,
-                message="Time control identity must contain digits only",
-            )
-            return False
-        if mode_identity and not mode_identity.isdigit():
-            tkinter.messagebox.showinfo(
-                parent=self.frame,
-                title=title,
-                message="Mode identity must contain digits only",
-            )
-            return False
-        for event_identity in event_identities.split():
-            if event_identity and not event_identity.isdigit():
-                tkinter.messagebox.showinfo(
-                    parent=self.frame,
-                    title=title,
-                    message=event_identity.join(
-                        (
-                            "Event identity '",
-                            "' must contain digits only",
-                        )
-                    ),
-                )
-                return False
         # Assume rule name is unchanged if widget state is 'disabled'.
         if self._rule.cget("state") == tkinter.NORMAL:
             if rule != self._identity_values.rule:
