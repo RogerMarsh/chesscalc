@@ -13,18 +13,10 @@ from .eventspec import EventSpec
 class RuleEdit(rule.Rule):
     """Define widget to insert selection rule and calculated performances."""
 
-    def __init__(self, *args):
-        """Create the rule widget."""
-        super().__init__(*args)
-        self._disable_entry_widgets()
-
-    def _disable_entry_widgets(self):
-        """Override to disable all entry widgets."""
-        self._rule.configure(state=tkinter.DISABLED)
-
-    def _enable_entry_widgets(self):
-        """Override to enable changes to all entry widgets."""
-        self._rule.configure(state=tkinter.NORMAL)
+    def populate_rule_from_record(self, record):
+        """Extend to leave all entry widgets enabled."""
+        super().populate_rule_from_record(record)
+        self._enable_entry_widgets()
 
     def insert_rule(self, update_widget_and_join_loop):
         """Insert selection rule into database."""

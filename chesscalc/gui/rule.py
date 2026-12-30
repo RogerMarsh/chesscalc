@@ -147,28 +147,28 @@ class Rule(Bindings):
         self._identity_values = RuleIdentityValuesDisplayed()
         self._frame = master
         self._rule = _create_entry_widget(4, 1, 0, master)
-        self._player_identity = _create_entry_widget(1, 1, 1, master)
-        self._player_name = _create_entry_widget(2, 3, 1, master)
-        self._from_date = _create_entry_widget(1, 1, 2, master)
-        self._to_date = _create_entry_widget(1, 1, 3, master)
-        self._time_control_identity = _create_entry_widget(1, 1, 4, master)
-        self._time_control_name = _create_entry_widget(2, 3, 4, master)
-        self._mode_identity = _create_entry_widget(1, 1, 5, master)
-        self._mode_name = _create_entry_widget(2, 3, 5, master)
-        self._termination_identity = _create_entry_widget(1, 1, 6, master)
-        self._termination_name = _create_entry_widget(2, 3, 6, master)
-        self._player_type_identity = _create_entry_widget(1, 1, 7, master)
-        self._player_type_name = _create_entry_widget(2, 3, 7, master)
-        self._player_name.configure(state=tkinter.DISABLED)
-        self._time_control_name.configure(state=tkinter.DISABLED)
-        self._mode_name.configure(state=tkinter.DISABLED)
-        self._termination_name.configure(state=tkinter.DISABLED)
-        self._player_type_name.configure(state=tkinter.DISABLED)
-        self._event_identities = tkinter.Text(
-            master=master, height=5, width=10, wrap=tkinter.WORD
+        self._from_date = _create_entry_widget(1, 1, 1, master)
+        self._to_date = _create_entry_widget(1, 1, 2, master)
+        self._player_alias = _create_entry_widget(2, 1, 4, master)
+        self._player_identity = _create_entry_widget(2, 3, 4, master)
+        self._time_control_alias = _create_entry_widget(2, 1, 5, master)
+        self._time_control_identity = _create_entry_widget(2, 3, 5, master)
+        self._mode_alias = _create_entry_widget(2, 1, 6, master)
+        self._mode_identity = _create_entry_widget(2, 3, 6, master)
+        self._termination_alias = _create_entry_widget(2, 1, 7, master)
+        self._termination_identity = _create_entry_widget(2, 3, 7, master)
+        self._player_type_alias = _create_entry_widget(2, 1, 8, master)
+        self._player_type_identity = _create_entry_widget(2, 3, 8, master)
+        self._event_aliases = tkinter.Text(
+            master=master,
+            height=5,
+            width=10,
+            state=tkinter.DISABLED,
+            background="gray85",
+            wrap=tkinter.WORD,
         )
-        self._event_identities.grid_configure(
-            column=1, columnspan=1, row=8, sticky=tkinter.EW
+        self._event_aliases.grid_configure(
+            column=1, columnspan=2, row=9, sticky=tkinter.EW
         )
         self._event_names = tkinter.Text(
             master=master,
@@ -179,7 +179,7 @@ class Rule(Bindings):
             wrap=tkinter.WORD,
         )
         self._event_names.grid_configure(
-            column=3, columnspan=2, row=8, sticky=tkinter.EW
+            column=3, columnspan=2, row=9, sticky=tkinter.EW
         )
         self._perfcalc = tkinter.Text(
             master=master,
@@ -189,39 +189,43 @@ class Rule(Bindings):
             state=tkinter.DISABLED,
         )
         self._perfcalc.grid_configure(
-            column=0, columnspan=5, row=10, sticky=tkinter.NSEW
+            column=0, columnspan=5, row=11, sticky=tkinter.NSEW
         )
         for text, column, row in (
             ("Rule", 0, 0),
-            ("Player identity", 0, 1),
-            ("Player name", 2, 1),
-            ("From Date", 0, 2),
-            ("To Date", 0, 3),
-            ("Time control identity", 0, 4),
-            ("Time control name", 2, 4),
-            ("Mode identity", 0, 5),
-            ("Mode name", 2, 5),
-            ("Termination identity", 0, 6),
-            ("Termination name", 2, 6),
-            ("Player type identity", 0, 7),
-            ("Player type name", 2, 7),
-            ("Event identities", 0, 8),
-            ("Event names", 2, 8),
+            ("From Date", 0, 1),
+            ("To Date", 0, 2),
+            ("Player", 0, 4),
+            ("Time control", 0, 5),
+            ("Mode", 0, 6),
+            ("Termination", 0, 7),
+            ("Player type", 0, 8),
+            ("Events", 0, 9),
         ):
             tkinter.ttk.Label(master=master, text=text).grid_configure(
                 column=column, row=row, padx=5
+            )
+        for text, column, row in (
+            ("Alias", 1, 3),
+            ("Identity", 3, 3),
+        ):
+            tkinter.ttk.Label(master=master, text=text).grid_configure(
+                column=column, columnspan=2, row=row, padx=5
             )
         tkinter.ttk.Label(
             master=master,
             text="Performance Calculation",
             anchor=tkinter.CENTER,
         ).grid_configure(
-            column=0, columnspan=5, row=9, sticky=tkinter.EW, pady=(5, 0)
+            column=0, columnspan=5, row=10, sticky=tkinter.EW, pady=(5, 0)
         )
         master.grid_columnconfigure(0, uniform="u0")
-        master.grid_columnconfigure(2, uniform="u0")
+        master.grid_columnconfigure(1, uniform="u3")
+        master.grid_columnconfigure(2, weight=1, uniform="u1")
+        master.grid_columnconfigure(3, uniform="u3")
         master.grid_columnconfigure(4, weight=1, uniform="u1")
-        master.grid_rowconfigure(10, weight=1, uniform="u2")
+        master.grid_rowconfigure(11, weight=1, uniform="u2")
+        self._enable_entry_widgets()
 
     @property
     def frame(self):
@@ -241,88 +245,81 @@ class Rule(Bindings):
         """Populate rule widget with values from record."""
         assert self._rule_record is None
         value = record.value
-        self._enable_entry_widgets()
-        self._rule.delete("0", tkinter.END)
-        self._rule.insert(tkinter.END, value.name)
-        self._player_identity.delete("0", tkinter.END)
-        self._player_identity.insert(tkinter.END, value.person_identity)
-        self._from_date.delete("0", tkinter.END)
-        self._from_date.insert(tkinter.END, value.from_date)
-        self._to_date.delete("0", tkinter.END)
-        self._to_date.insert(tkinter.END, value.to_date)
-        self._time_control_identity.delete("0", tkinter.END)
-        self._time_control_identity.insert(
-            tkinter.END, value.time_control_identity
+        _populate_entry_widget(self._rule, value.name)
+        _populate_entry_widget(self._player_alias, value.person_identity)
+        _populate_entry_widget(self._from_date, value.from_date)
+        _populate_entry_widget(self._to_date, value.to_date)
+        _populate_entry_widget(
+            self._time_control_alias, value.time_control_identity
         )
-        self._mode_identity.delete("0", tkinter.END)
-        self._mode_identity.insert(tkinter.END, value.mode_identity)
-        self._termination_identity.delete("0", tkinter.END)
-        self._termination_identity.insert(
-            tkinter.END, value.termination_identity
+        _populate_entry_widget(self._mode_alias, value.mode_identity)
+        _populate_entry_widget(
+            self._termination_alias, value.termination_identity
         )
-        self._player_type_identity.delete("0", tkinter.END)
-        self._player_type_identity.insert(
-            tkinter.END, value.player_type_identity
+        _populate_entry_widget(
+            self._player_type_alias, value.player_type_identity
         )
-        self._event_identities.delete("1.0", tkinter.END)
-        self._event_identities.insert(
+        self._event_aliases.configure(state=tkinter.NORMAL)
+        self._event_aliases.delete("1.0", tkinter.END)
+        self._event_aliases.insert(
             tkinter.END, "\n".join(value.event_identities)
         )
+        self._event_aliases.configure(state=tkinter.DISABLED)
         if value.person_identity:
             detail = name_lookup.get_player_record_from_identity(
                 self._database, value.person_identity
             )
             if detail is not None:
-                self._player_name.configure(state=tkinter.NORMAL)
-                self._player_name.delete("0", tkinter.END)
-                self._player_name.insert(
+                self._player_identity.configure(state=tkinter.NORMAL)
+                self._player_identity.delete("0", tkinter.END)
+                self._player_identity.insert(
                     tkinter.END, detail.value.alias_index_key()
                 )
-                self._player_name.configure(state=tkinter.DISABLED)
+                self._player_identity.configure(state=tkinter.DISABLED)
         if value.time_control_identity:
             detail = name_lookup.get_time_control_record_from_identity(
                 self._database, value.time_control_identity
             )
             if detail is not None:
-                self._time_control_name.configure(state=tkinter.NORMAL)
-                self._time_control_name.delete("0", tkinter.END)
-                self._time_control_name.insert(
+                self._time_control_identity.configure(state=tkinter.NORMAL)
+                self._time_control_identity.delete("0", tkinter.END)
+                self._time_control_identity.insert(
                     tkinter.END, detail.value.alias_index_key()
                 )
-                self._time_control_name.configure(state=tkinter.DISABLED)
+                self._time_control_identity.configure(state=tkinter.DISABLED)
         if value.mode_identity:
             detail = name_lookup.get_mode_record_from_identity(
                 self._database, value.mode_identity
             )
             if detail is not None:
-                self._mode_name.configure(state=tkinter.NORMAL)
-                self._mode_name.delete("0", tkinter.END)
-                self._mode_name.insert(
+                self._mode_identity.configure(state=tkinter.NORMAL)
+                self._mode_identity.delete("0", tkinter.END)
+                self._mode_identity.insert(
                     tkinter.END, detail.value.alias_index_key()
                 )
-                self._mode_name.configure(state=tkinter.DISABLED)
+                self._mode_identity.configure(state=tkinter.DISABLED)
         if value.termination_identity:
             detail = name_lookup.get_termination_record_from_identity(
                 self._database, value.termination_identity
             )
             if detail is not None:
-                self._termination_name.configure(state=tkinter.NORMAL)
-                self._termination_name.delete("0", tkinter.END)
-                self._termination_name.insert(
+                self._termination_identity.configure(state=tkinter.NORMAL)
+                self._termination_identity.delete("0", tkinter.END)
+                self._termination_identity.insert(
                     tkinter.END, detail.value.alias_index_key()
                 )
-                self._termination_name.configure(state=tkinter.DISABLED)
+                self._termination_identity.configure(state=tkinter.DISABLED)
         if value.player_type_identity:
             detail = name_lookup.get_player_type_record_from_identity(
                 self._database, value.player_type_identity
             )
             if detail is not None:
-                self._player_type_name.configure(state=tkinter.NORMAL)
-                self._player_type_name.delete("0", tkinter.END)
-                self._player_type_name.insert(
+                self._player_type_identity.configure(state=tkinter.NORMAL)
+                self._player_type_identity.delete("0", tkinter.END)
+                self._player_type_identity.insert(
                     tkinter.END, detail.value.alias_index_key()
                 )
-                self._player_type_name.configure(state=tkinter.DISABLED)
+                self._player_type_identity.configure(state=tkinter.DISABLED)
         if value.event_identities:
             self._event_names.configure(state=tkinter.NORMAL)
             self._event_names.delete("1.0", tkinter.END)
@@ -336,7 +333,6 @@ class Rule(Bindings):
                     )
                 self._event_names.insert(tkinter.END, "\n")
             self._event_names.configure(state=tkinter.DISABLED)
-        self._disable_entry_widgets()
         self._rule_record = record
 
     def populate_rule_person_from_record(self, record):
@@ -344,26 +340,24 @@ class Rule(Bindings):
         if record is None:
             raise PopulatePerson("No person record")
         value = record.value
-        self._player_identity.delete("0", tkinter.END)
-        self._player_identity.insert(tkinter.END, value.identity)
-        self._player_name.configure(state=tkinter.NORMAL)
-        self._player_name.delete("0", tkinter.END)
-        self._player_name.insert(tkinter.END, value.alias_index_key())
-        self._player_name.configure(state=tkinter.DISABLED)
+        _populate_entry_widget(self._player_alias, value.identity)
+        _populate_entry_widget(self._player_identity, value.alias_index_key())
 
     def populate_rule_events_from_records(self, records):
         """Populate rule widget events with values from records."""
-        self._event_identities.delete("1.0", tkinter.END)
+        self._event_aliases.configure(state=tkinter.NORMAL)
         self._event_names.configure(state=tkinter.NORMAL)
+        self._event_aliases.delete("1.0", tkinter.END)
         self._event_names.delete("1.0", tkinter.END)
         for record in records:
             if record is None:
                 raise PopulateEvent("No event record for one of events")
             value = record.value
-            self._event_identities.insert(tkinter.END, value.identity)
-            self._event_identities.insert(tkinter.END, "\n")
+            self._event_aliases.insert(tkinter.END, value.identity)
+            self._event_aliases.insert(tkinter.END, "\n")
             self._event_names.insert(tkinter.END, value.alias_index_key())
             self._event_names.insert(tkinter.END, "\n")
+        self._event_aliases.configure(state=tkinter.DISABLED)
         self._event_names.configure(state=tkinter.DISABLED)
 
     def populate_rule_time_control_from_record(self, record):
@@ -371,85 +365,70 @@ class Rule(Bindings):
         if record is None:
             raise PopulateTimeControl("No time control record")
         value = record.value
-        self._time_control_identity.delete("0", tkinter.END)
-        self._time_control_identity.insert(tkinter.END, value.identity)
-        self._time_control_name.configure(state=tkinter.NORMAL)
-        self._time_control_name.delete("0", tkinter.END)
-        self._time_control_name.insert(tkinter.END, value.alias_index_key())
-        self._time_control_name.configure(state=tkinter.DISABLED)
+        _populate_entry_widget(self._time_control_alias, value.identity)
+        _populate_entry_widget(
+            self._time_control_identity, value.alias_index_key()
+        )
 
     def populate_rule_mode_from_record(self, record):
         """Populate rule widget mode with values from record."""
         if record is None:
             raise PopulateMode("No mode record")
         value = record.value
-        self._mode_identity.delete("0", tkinter.END)
-        self._mode_identity.insert(tkinter.END, value.identity)
-        self._mode_name.configure(state=tkinter.NORMAL)
-        self._mode_name.delete("0", tkinter.END)
-        self._mode_name.insert(tkinter.END, value.alias_index_key())
-        self._mode_name.configure(state=tkinter.DISABLED)
+        _populate_entry_widget(self._mode_alias, value.identity)
+        _populate_entry_widget(self._mode_identity, value.alias_index_key())
 
     def populate_rule_termination_from_record(self, record):
         """Populate rule widget termination with values from record."""
         if record is None:
             raise PopulateTermination("No termination record")
         value = record.value
-        self._termination_identity.delete("0", tkinter.END)
-        self._termination_identity.insert(tkinter.END, value.identity)
-        self._termination_name.configure(state=tkinter.NORMAL)
-        self._termination_name.delete("0", tkinter.END)
-        self._termination_name.insert(tkinter.END, value.alias_index_key())
-        self._termination_name.configure(state=tkinter.DISABLED)
+        _populate_entry_widget(self._termination_alias, value.identity)
+        _populate_entry_widget(
+            self._termination_identity, value.alias_index_key()
+        )
 
     def populate_rule_player_type_from_record(self, record):
         """Populate rule widget player type with values from record."""
         if record is None:
             raise PopulatePlayerType("No player type record")
         value = record.value
-        self._player_type_identity.delete("0", tkinter.END)
-        self._player_type_identity.insert(tkinter.END, value.identity)
-        self._player_type_name.configure(state=tkinter.NORMAL)
-        self._player_type_name.delete("0", tkinter.END)
-        self._player_type_name.insert(tkinter.END, value.alias_index_key())
-        self._player_type_name.configure(state=tkinter.DISABLED)
+        _populate_entry_widget(self._player_type_alias, value.identity)
+        _populate_entry_widget(
+            self._player_type_identity, value.alias_index_key()
+        )
 
     def get_selection_values_from_widget(self):
         """Return values in rule widget excluding performance calculation."""
         return (
             self._rule.get().strip(),
-            self._player_identity.get().strip(),
+            self._player_alias.get().strip(),
             self._from_date.get().strip(),
             self._to_date.get().strip(),
+            self._time_control_alias.get().strip(),
+            self._mode_alias.get().strip(),
+            self._termination_alias.get().strip(),
+            self._player_type_alias.get().strip(),
+            self._event_aliases.get("1.0", tkinter.END).strip(),
+            self._player_identity.get().strip(),
             self._time_control_identity.get().strip(),
             self._mode_identity.get().strip(),
             self._termination_identity.get().strip(),
             self._player_type_identity.get().strip(),
-            self._event_identities.get("1.0", tkinter.END).strip(),
-            self._player_name.get().strip(),
-            self._time_control_name.get().strip(),
-            self._mode_name.get().strip(),
-            self._termination_name.get().strip(),
-            self._player_type_name.get().strip(),
             self._event_names.get("1.0", tkinter.END).strip(),
         )
 
     def _disable_entry_widgets(self):
-        """Do nothing.
-
-        Subclasses should override this method if entry widgets should be
-        disabled at the end of populate_rule_from_record() call.
-
-        """
+        """Disable all entry widgets."""
+        self._rule.configure(state=tkinter.DISABLED)
+        self._from_date.configure(state=tkinter.DISABLED)
+        self._to_date.configure(state=tkinter.DISABLED)
 
     def _enable_entry_widgets(self):
-        """Do nothing.
-
-        Subclasses should override this method if entry widgets should be
-        enabled at the start of populate_rule_from_record() call to allow
-        changes.
-
-        """
+        """Enable changes to all entry widgets."""
+        self._rule.configure(state=tkinter.NORMAL)
+        self._from_date.configure(state=tkinter.NORMAL)
+        self._to_date.configure(state=tkinter.NORMAL)
 
     def insert_rule(self, update_widget_and_join_loop):
         """Insert selection rule into database."""
@@ -863,37 +842,37 @@ class Rule(Bindings):
         ).start_and_join()
         if player_identity:
             name = answer["player_name"]
-            self._player_name.configure(state=tkinter.NORMAL)
-            self._player_name.delete("0", tkinter.END)
+            self._player_identity.configure(state=tkinter.NORMAL)
+            self._player_identity.delete("0", tkinter.END)
             if name:
-                self._player_name.insert(tkinter.END, name)
-            self._player_name.configure(state=tkinter.DISABLED)
+                self._player_identity.insert(tkinter.END, name)
+            self._player_identity.configure(state=tkinter.DISABLED)
         else:
-            self._player_name.configure(state=tkinter.NORMAL)
-            self._player_name.delete("0", tkinter.END)
-            self._player_name.configure(state=tkinter.DISABLED)
+            self._player_identity.configure(state=tkinter.NORMAL)
+            self._player_identity.delete("0", tkinter.END)
+            self._player_identity.configure(state=tkinter.DISABLED)
         if time_control_identity:
             name = answer["time_control_name"]
-            self._time_control_name.configure(state=tkinter.NORMAL)
-            self._time_control_name.delete("0", tkinter.END)
+            self._time_control_identity.configure(state=tkinter.NORMAL)
+            self._time_control_identity.delete("0", tkinter.END)
             if name:
-                self._time_control_name.insert(tkinter.END, name)
-            self._time_control_name.configure(state=tkinter.DISABLED)
+                self._time_control_identity.insert(tkinter.END, name)
+            self._time_control_identity.configure(state=tkinter.DISABLED)
         else:
-            self._time_control_name.configure(state=tkinter.NORMAL)
-            self._time_control_name.delete("0", tkinter.END)
-            self._time_control_name.configure(state=tkinter.DISABLED)
+            self._time_control_identity.configure(state=tkinter.NORMAL)
+            self._time_control_identity.delete("0", tkinter.END)
+            self._time_control_identity.configure(state=tkinter.DISABLED)
         if mode_identity:
             name = answer["mode_name"]
-            self._mode_name.configure(state=tkinter.NORMAL)
-            self._mode_name.delete("0", tkinter.END)
+            self._mode_identity.configure(state=tkinter.NORMAL)
+            self._mode_identity.delete("0", tkinter.END)
             if name:
-                self._mode_name.insert(tkinter.END, name)
-            self._mode_name.configure(state=tkinter.DISABLED)
+                self._mode_identity.insert(tkinter.END, name)
+            self._mode_identity.configure(state=tkinter.DISABLED)
         else:
-            self._mode_name.configure(state=tkinter.NORMAL)
-            self._mode_name.delete("0", tkinter.END)
-            self._mode_name.configure(state=tkinter.DISABLED)
+            self._mode_identity.configure(state=tkinter.NORMAL)
+            self._mode_identity.delete("0", tkinter.END)
+            self._mode_identity.configure(state=tkinter.DISABLED)
         if event_identities:
             self._event_names.configure(state=tkinter.NORMAL)
             self._event_names.delete("1.0", tkinter.END)
@@ -927,11 +906,11 @@ class Rule(Bindings):
             termination_identity,
             player_type_identity,
             event_identity_list,
-            self._player_name.get().strip(),
-            self._time_control_name.get().strip(),
-            self._mode_name.get().strip(),
-            self._termination_name.get().strip(),
-            self._player_type_name.get().strip(),
+            self._player_identity.get().strip(),
+            self._time_control_identity.get().strip(),
+            self._mode_identity.get().strip(),
+            self._termination_identity.get().strip(),
+            self._player_type_identity.get().strip(),
             self._event_names.get("1.0", tkinter.END).strip(),
         )
         self._identity_values.set_values(
@@ -944,11 +923,11 @@ class Rule(Bindings):
             termination_identity,
             player_type_identity,
             event_identity_list,
-            self._player_name.get().strip(),
-            self._time_control_name.get().strip(),
-            self._mode_name.get().strip(),
-            self._termination_name.get().strip(),
-            self._player_type_name.get().strip(),
+            self._player_identity.get().strip(),
+            self._time_control_identity.get().strip(),
+            self._mode_identity.get().strip(),
+            self._termination_identity.get().strip(),
+            self._player_type_identity.get().strip(),
             self._event_names.get("1.0", tkinter.END).strip(),
         )
         return True
@@ -1413,7 +1392,7 @@ def generate_report(calulation, report_widget, database):
 
 def _create_entry_widget(columnspan, column, row, master):
     """Return Entry in master over columnspan columns at column row."""
-    widget = tkinter.ttk.Entry(master=master)
+    widget = tkinter.ttk.Entry(master=master, state=tkinter.DISABLED)
     widget.grid_configure(
         column=column,
         columnspan=columnspan,
@@ -1421,6 +1400,14 @@ def _create_entry_widget(columnspan, column, row, master):
         sticky=tkinter.NSEW,
     )
     return widget
+
+
+def _populate_entry_widget(widget, value):
+    """Replace content of widget with value."""
+    widget.configure(state=tkinter.NORMAL)
+    widget.delete("0", tkinter.END)
+    widget.insert(tkinter.END, value)
+    widget.configure(state=tkinter.DISABLED)
 
 
 def _non_calculable_sort_key(player, database, lookup):

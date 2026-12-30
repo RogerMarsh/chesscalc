@@ -13,38 +13,9 @@ from .eventspec import EventSpec
 class RuleShow(rule.Rule):
     """Define widget to insert selection rule and calculated performances."""
 
-    def __init__(self, *args):
-        """Create the rule widget."""
-        super().__init__(*args)
-        self._disable_entry_widgets()
-        self._event_identities.configure(
-            background="gray85",
-            takefocus=tkinter.FALSE,
-        )
-
-    def _disable_entry_widgets(self):
-        """Override to disable all entry widgets."""
-        self._rule.configure(state=tkinter.DISABLED)
-        self._player_identity.configure(state=tkinter.DISABLED)
-        self._from_date.configure(state=tkinter.DISABLED)
-        self._to_date.configure(state=tkinter.DISABLED)
-        self._time_control_identity.configure(state=tkinter.DISABLED)
-        self._mode_identity.configure(state=tkinter.DISABLED)
-        self._termination_identity.configure(state=tkinter.DISABLED)
-        self._player_type_identity.configure(state=tkinter.DISABLED)
-        self._event_identities.configure(state=tkinter.DISABLED)
-
     def _enable_entry_widgets(self):
-        """Override to enable changes to all entry widgets."""
-        self._rule.configure(state=tkinter.NORMAL)
-        self._player_identity.configure(state=tkinter.NORMAL)
-        self._from_date.configure(state=tkinter.NORMAL)
-        self._to_date.configure(state=tkinter.NORMAL)
-        self._time_control_identity.configure(state=tkinter.NORMAL)
-        self._mode_identity.configure(state=tkinter.NORMAL)
-        self._termination_identity.configure(state=tkinter.NORMAL)
-        self._player_type_identity.configure(state=tkinter.NORMAL)
-        self._event_identities.configure(state=tkinter.NORMAL)
+        """Override to leave all entry widgets disenabled."""
+        self._disable_entry_widgets()
 
     def insert_rule(self, update_widget_and_join_loop):
         """Insert selection rule into database."""
