@@ -100,14 +100,14 @@ class GameDBvalue(ValueList):
             (constants.TAG_TERMINATION, filespec.GAME_TERMINATION_FIELD_DEF),
         ):
             data = headers.get(attr)
-            if data is not None:
+            if data:
                 index[defn] = [data]
             else:
                 index[defn] = []
         index[filespec.GAME_PLAYERTYPE_FIELD_DEF] = []
         for attr in (constants.TAG_BLACKTYPE, constants.TAG_WHITETYPE):
             data = headers.get(attr)
-            if data is not None:
+            if data:
                 index[filespec.GAME_PLAYERTYPE_FIELD_DEF].append(data)
         index[filespec.GAME_PLAYER_FIELD_DEF] = [
             self.black_key(),
@@ -140,7 +140,7 @@ class GameDBvalue(ValueList):
                 headers.get(constants.TAG_STAGE),
                 headers.get(constants.TAG_BLACKTEAM),
                 headers.get(constants.TAG_BLACKFIDEID),
-                headers.get(constants.TAG_BLACKTYPE),
+                headers.get(constants.TAG_BLACKTYPE) or None,
             )
         )
 
@@ -156,7 +156,7 @@ class GameDBvalue(ValueList):
                 headers.get(constants.TAG_STAGE),
                 headers.get(constants.TAG_WHITETEAM),
                 headers.get(constants.TAG_WHITEFIDEID),
-                headers.get(constants.TAG_WHITETYPE),
+                headers.get(constants.TAG_WHITETYPE) or None,
             )
         )
 
@@ -238,9 +238,11 @@ class GameDBrecord(Record):
                     )
                 ]
             if dbname == filespec.GAME_TIMECONTROL_FIELD_DEF:
-                return [(self.value.headers["TimeControl"], srkey)]
+                value = self.value.headers.get(constants.TAG_TIMECONTROL)
+                return [(value, srkey)] if value else []
             if dbname == filespec.GAME_MODE_FIELD_DEF:
-                return [(self.value.headers["Mode"], srkey)]
+                value = self.value.headers.get(constants.TAG_MODE)
+                return [(value, srkey)] if value else []
             if dbname == filespec.GAME_NAME_FIELD_DEF:
                 return [(self.value.headers["Event"], srkey)]
             return []
@@ -543,6 +545,7 @@ class GameDBImporter(GameDBrecord):
                     number_games.close()
                 seen_number += 1
                 self.value.headers = collected_game.pgn_tags
+                ignored_tags = self._ignore_zero_length_tags()
                 # Should games be discarded for following reason if player
                 # type is held?
                 message = self._is_game_not_ratable_between_two_humans()
@@ -562,30 +565,21 @@ class GameDBImporter(GameDBrecord):
                         )
                     continue
 
-                # Symas LMDB does not supported zero length bytestring keys.
-                if not database.zero_length_keys_supported:
-                    headers = self.value.headers
-                    for name in (
-                        constants.TAG_TIMECONTROL,
-                        constants.TAG_MODE,
-                        constants.TAG_TERMINATION,
-                    ):
-                        if headers.get(name) == "":
-                            del headers[name]
-                            if reporter is not None:
-                                reporter.append_text_only(
-                                    "".join(
-                                        (
-                                            "Game ",
-                                            reference[constants.GAME],
-                                            " in ",
-                                            reference[constants.FILE],
-                                            " : tag ",
-                                            name,
-                                            ' with value "" ignored.',
-                                        )
-                                    )
+                if reporter is not None:
+                    for name in ignored_tags:
+                        reporter.append_text_only(
+                            "".join(
+                                (
+                                    "Game ",
+                                    reference[constants.GAME],
+                                    " in ",
+                                    reference[constants.FILE],
+                                    " : tag ",
+                                    name,
+                                    ' with value "" ignored.',
                                 )
+                            )
+                        )
 
                 copy_number += 1
                 self.key.recno = None
@@ -646,6 +640,22 @@ class GameDBImporter(GameDBrecord):
             )
         return True
 
+    def _ignore_zero_length_tags(self):
+        """Remove optional indexed tags with value "" and return their names.
+
+        Treat '[ TagName "" ]' as equivalent to the absence of the tag pair
+        for BlackType, Mode, Termination, TimeControl, and WhiteType across
+        all database engines.
+
+        """
+        headers = self.value.headers
+        ignored = []
+        for name in _RATINGTYPE:
+            if headers.get(name) == "":
+                del headers[name]
+                ignored.append(name)
+        return ignored
+
     def _is_game_not_ratable_between_two_humans(self):
         """Return False if game is ratable or a message if not.
 
@@ -657,7 +667,9 @@ class GameDBImporter(GameDBrecord):
         """
         headers = self.value.headers
         for name in (constants.TAG_WHITETYPE, constants.TAG_BLACKTYPE):
-            if headers.get(name, constants.HUMAN).lower() != constants.HUMAN:
+            if (
+                headers.get(name) or constants.HUMAN
+            ).lower() != constants.HUMAN:
                 return "game is not between two human players"
         for name in (constants.TAG_WHITE, constants.TAG_BLACK):
             value = headers.get(name, "")
