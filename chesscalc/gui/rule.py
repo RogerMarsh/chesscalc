@@ -58,20 +58,20 @@ class RuleIdentityValuesDisplayed:
     def __init__(self):
         """Set initial values to None."""
         self.rule = None
-        self.player = None
         self.from_date = None
         self.to_date = None
-        self.time_control = None
-        self.mode = None
-        self.event = None
-        self.termination = None
-        self.player_type = None
-        self.player_name = None
-        self.time_control_name = None
-        self.mode_name = None
-        self.event_names = None
-        self.termination_name = None
-        self.player_type_name = None
+        self.player_alias = None
+        self.time_control_alias = None
+        self.mode_alias = None
+        self.termination_alias = None
+        self.player_type_alias = None
+        self.event_aliases = None
+        self.player_identity = None
+        self.time_control_identity = None
+        self.mode_identity = None
+        self.termination_identity = None
+        self.player_type_identity = None
+        self.event_identities = None
 
     def set_values(self, *args):
         """Set state to values in *args.
@@ -79,29 +79,30 @@ class RuleIdentityValuesDisplayed:
         *args will usually be the values set in the rule widget when
         displayed prior to editing for updating the database.
 
-        There must be 11 (eleven) items in *args, in order:
+        There must be 15 (fifteen) items in *args, in order:
 
-        rule, player_identity, from_date, to_date, time_control_identity,
-        mode_identity, event_identities, player_name, time_control_name,
-        mode_name, and event_names.
+        rule, from_date, to_date, player_alias, time_control_alias,
+        mode_alias, termination_alias, player_type_alias, event_aliases,
+        player_identity, time_control_identity, mode_identity,
+        termination_identity, player_type_identity, and event_identities.
 
         """
         (
             self.rule,
-            self.player,
             self.from_date,
             self.to_date,
-            self.time_control,
-            self.mode,
-            self.termination,
-            self.player_type,
-            self.event,
-            self.player_name,
-            self.time_control_name,
-            self.mode_name,
-            self.termination_name,
-            self.player_type_name,
-            self.event_names,
+            self.player_alias,
+            self.time_control_alias,
+            self.mode_alias,
+            self.termination_alias,
+            self.player_type_alias,
+            self.event_aliases,
+            self.player_identity,
+            self.time_control_identity,
+            self.mode_identity,
+            self.termination_identity,
+            self.player_type_identity,
+            self.event_identities,
         ) = args
 
     def is_changed(self, *args):
@@ -110,29 +111,30 @@ class RuleIdentityValuesDisplayed:
         *args will usually be the values in the rule widget when
         submitted for updating the database.
 
-        There must be 11 (eleven) items in *args, in order:
+        There must be 15 (fifteen) items in *args, in order:
 
-        rule, player_identity, from_date, to_date, time_control_identity,
-        mode_identity, event_identities, player_name, time_control_name,
-        mode_name, and event_names.
+        rule, from_date, to_date, player_alias, time_control_alias,
+        mode_alias, termination_alias, player_type_alias, event_aliases,
+        player_identity, time_control_identity, mode_identity,
+        termination_identity, player_type_identity, and event_identities.
 
         """
         return (
             self.rule,
-            self.player,
             self.from_date,
             self.to_date,
-            self.time_control,
-            self.mode,
-            self.termination,
-            self.player_type,
-            self.event,
-            self.player_name,
-            self.time_control_name,
-            self.mode_name,
-            self.termination_name,
-            self.player_type_name,
-            self.event_names,
+            self.player_alias,
+            self.time_control_alias,
+            self.mode_alias,
+            self.termination_alias,
+            self.player_type_alias,
+            self.event_aliases,
+            self.player_identity,
+            self.time_control_identity,
+            self.mode_identity,
+            self.termination_identity,
+            self.player_type_identity,
+            self.event_identities,
         ) != args
 
 
@@ -170,7 +172,7 @@ class Rule(Bindings):
         self._event_aliases.grid_configure(
             column=1, columnspan=2, row=9, sticky=tkinter.EW
         )
-        self._event_names = tkinter.Text(
+        self._event_identites = tkinter.Text(
             master=master,
             height=5,
             width=10,
@@ -178,7 +180,7 @@ class Rule(Bindings):
             background="gray85",
             wrap=tkinter.WORD,
         )
-        self._event_names.grid_configure(
+        self._event_identites.grid_configure(
             column=3, columnspan=2, row=9, sticky=tkinter.EW
         )
         self._perfcalc = tkinter.Text(
@@ -321,18 +323,18 @@ class Rule(Bindings):
                 )
                 self._player_type_identity.configure(state=tkinter.DISABLED)
         if value.event_identities:
-            self._event_names.configure(state=tkinter.NORMAL)
-            self._event_names.delete("1.0", tkinter.END)
+            self._event_identites.configure(state=tkinter.NORMAL)
+            self._event_identites.delete("1.0", tkinter.END)
             for event_identity in value.event_identities:
                 detail = name_lookup.get_event_record_from_identity(
                     self._database, event_identity
                 )
                 if detail is not None:
-                    self._event_names.insert(
+                    self._event_identites.insert(
                         tkinter.END, detail.value.alias_index_key()
                     )
-                self._event_names.insert(tkinter.END, "\n")
-            self._event_names.configure(state=tkinter.DISABLED)
+                self._event_identites.insert(tkinter.END, "\n")
+            self._event_identites.configure(state=tkinter.DISABLED)
         self._rule_record = record
 
     def populate_rule_person_from_record(self, record):
@@ -340,71 +342,65 @@ class Rule(Bindings):
         if record is None:
             raise PopulatePerson("No person record")
         value = record.value
-        _populate_entry_widget(self._player_alias, value.identity)
-        _populate_entry_widget(self._player_identity, value.alias_index_key())
+        _populate_entry_widget(self._player_alias, value.alias)
+        _populate_entry_widget(self._player_identity, value.identity)
 
     def populate_rule_events_from_records(self, records):
         """Populate rule widget events with values from records."""
         self._event_aliases.configure(state=tkinter.NORMAL)
-        self._event_names.configure(state=tkinter.NORMAL)
+        self._event_identites.configure(state=tkinter.NORMAL)
         self._event_aliases.delete("1.0", tkinter.END)
-        self._event_names.delete("1.0", tkinter.END)
+        self._event_identites.delete("1.0", tkinter.END)
         for record in records:
             if record is None:
                 raise PopulateEvent("No event record for one of events")
             value = record.value
-            self._event_aliases.insert(tkinter.END, value.identity)
+            self._event_aliases.insert(tkinter.END, value.alias)
             self._event_aliases.insert(tkinter.END, "\n")
-            self._event_names.insert(tkinter.END, value.alias_index_key())
-            self._event_names.insert(tkinter.END, "\n")
+            self._event_identites.insert(tkinter.END, value.identity)
+            self._event_identites.insert(tkinter.END, "\n")
         self._event_aliases.configure(state=tkinter.DISABLED)
-        self._event_names.configure(state=tkinter.DISABLED)
+        self._event_identites.configure(state=tkinter.DISABLED)
 
     def populate_rule_time_control_from_record(self, record):
         """Populate rule widget time control with values from record."""
         if record is None:
             raise PopulateTimeControl("No time control record")
         value = record.value
-        _populate_entry_widget(self._time_control_alias, value.identity)
-        _populate_entry_widget(
-            self._time_control_identity, value.alias_index_key()
-        )
+        _populate_entry_widget(self._time_control_alias, value.alias)
+        _populate_entry_widget(self._time_control_identity, value.identity)
 
     def populate_rule_mode_from_record(self, record):
         """Populate rule widget mode with values from record."""
         if record is None:
             raise PopulateMode("No mode record")
         value = record.value
-        _populate_entry_widget(self._mode_alias, value.identity)
-        _populate_entry_widget(self._mode_identity, value.alias_index_key())
+        _populate_entry_widget(self._mode_alias, value.alias)
+        _populate_entry_widget(self._mode_identity, value.identity)
 
     def populate_rule_termination_from_record(self, record):
         """Populate rule widget termination with values from record."""
         if record is None:
             raise PopulateTermination("No termination record")
         value = record.value
-        _populate_entry_widget(self._termination_alias, value.identity)
-        _populate_entry_widget(
-            self._termination_identity, value.alias_index_key()
-        )
+        _populate_entry_widget(self._termination_alias, value.alias)
+        _populate_entry_widget(self._termination_identity, value.identity)
 
     def populate_rule_player_type_from_record(self, record):
         """Populate rule widget player type with values from record."""
         if record is None:
             raise PopulatePlayerType("No player type record")
         value = record.value
-        _populate_entry_widget(self._player_type_alias, value.identity)
-        _populate_entry_widget(
-            self._player_type_identity, value.alias_index_key()
-        )
+        _populate_entry_widget(self._player_type_alias, value.alias)
+        _populate_entry_widget(self._player_type_identity, value.identity)
 
     def get_selection_values_from_widget(self):
         """Return values in rule widget excluding performance calculation."""
         return (
             self._rule.get().strip(),
-            self._player_alias.get().strip(),
             self._from_date.get().strip(),
             self._to_date.get().strip(),
+            self._player_alias.get().strip(),
             self._time_control_alias.get().strip(),
             self._mode_alias.get().strip(),
             self._termination_alias.get().strip(),
@@ -415,7 +411,7 @@ class Rule(Bindings):
             self._mode_identity.get().strip(),
             self._termination_identity.get().strip(),
             self._player_type_identity.get().strip(),
-            self._event_names.get("1.0", tkinter.END).strip(),
+            self._event_identites.get("1.0", tkinter.END).strip(),
         )
 
     def _disable_entry_widgets(self):
@@ -591,32 +587,32 @@ class Rule(Bindings):
         return True
 
     # This method is split out from _extract_rule and _validate_rule because
-    # the event_names and event_identities lists could be quite large if each
+    # the event_aliases and event_identities lists could be quite large if each
     # match in a team tournament is treated as a separate event.
     def _verify_rule_against_database(
         self,
         messages,
         event_identity_list,
-        event_name_list,
+        event_alias_list,
         answer,
         player_identity,
-        player_name,
+        player_alias,
         time_control_identity,
-        time_control_name,
+        time_control_alias,
         mode_identity,
-        mode_name,
+        mode_alias,
         termination_identity,
-        termination_name,
+        termination_alias,
         player_type_identity,
-        player_type_name,
+        player_type_alias,
         event_identities,
-        event_names,
+        event_aliases,
     ):
         """Populate arguments with values appropriate to database record.
 
-        The messages, event_identity_list, event_name_list, and answer,
+        The messages, event_identity_list, event_alias_list, and answer,
         arguments are containers and get populated.  The other arguments
-        are input arguments, including event_identities and event_names
+        are input arguments, including event_identities and event_aliases
         which are lists.
 
         """
@@ -624,85 +620,85 @@ class Rule(Bindings):
             name = name_lookup.get_player_name_from_identity(
                 self._database, player_identity
             )
-            answer["player_name"] = name
+            answer["player_alias"] = name
             if name:
-                if name != player_name:
+                if name != player_alias:
                     messages.append("Player name changed")
             if not name:
                 messages.append("Player name not found")
                 answer["validate"] = False
-            elif not player_name:
+            elif not player_alias:
                 messages.append("Player name added")
         else:
-            if player_name:
+            if player_alias:
                 messages.append("No player identity for name")
                 answer["validate"] = False
         if time_control_identity:
             name = name_lookup.get_time_control_name_from_identity(
                 self._database, time_control_identity
             )
-            answer["time_control_name"] = name
+            answer["time_control_alias"] = name
             if name:
-                if name != time_control_name:
+                if name != time_control_alias:
                     messages.append("Time control name changed")
             if not name:
                 messages.append("Time control name not found")
                 answer["validate"] = False
-            elif not time_control_name:
+            elif not time_control_alias:
                 messages.append("Time control name added")
         else:
-            if time_control_name:
+            if time_control_alias:
                 messages.append("No time control identity for name")
                 answer["validate"] = False
         if mode_identity:
             name = name_lookup.get_mode_name_from_identity(
                 self._database, mode_identity
             )
-            answer["mode_name"] = name
+            answer["mode_alias"] = name
             if name:
-                if name != mode_name:
+                if name != mode_alias:
                     messages.append("Mode name changed")
             if not name:
                 messages.append("Mode name not found")
                 answer["validate"] = False
-            elif not mode_name:
+            elif not mode_alias:
                 messages.append("Mode name added")
         else:
-            if mode_name:
+            if mode_alias:
                 messages.append("No mode identity for name")
                 answer["validate"] = False
         if termination_identity:
             name = name_lookup.get_termination_name_from_identity(
                 self._database, termination_identity
             )
-            answer["termination_name"] = name
+            answer["termination_alias"] = name
             if name:
-                if name != termination_name:
+                if name != termination_alias:
                     messages.append("Termination name changed")
             if not name:
                 messages.append("Termination name not found")
                 answer["validate"] = False
-            elif not termination_name:
+            elif not termination_alias:
                 messages.append("Termination name added")
         else:
-            if termination_name:
+            if termination_alias:
                 messages.append("No termination identity for name")
                 answer["validate"] = False
         if player_type_identity:
             name = name_lookup.get_player_type_name_from_identity(
                 self._database, player_type_identity
             )
-            answer["player_type_name"] = name
+            answer["player_type_alias"] = name
             if name:
-                if name != player_type_name:
+                if name != player_type_alias:
                     messages.append("Player type name changed")
             if not name:
                 messages.append("Player type name not found")
                 answer["validate"] = False
-            elif not player_type_name:
+            elif not player_type_alias:
                 messages.append("Player type name added")
         else:
-            if player_type_name:
+            if player_type_alias:
                 messages.append("No player type identity for name")
                 answer["validate"] = False
         if event_identities:
@@ -721,12 +717,12 @@ class Rule(Bindings):
                     )
                     answer["validate"] = False
                 event_identity_list.append(identity)
-                event_name_list.append(name)
-            if event_name_list:
-                if event_name_list != event_names.strip("\n").split("\n"):
+                event_alias_list.append(name)
+            if event_alias_list:
+                if event_alias_list != event_aliases.strip("\n").split("\n"):
                     messages.append("At least one event name changed")
         else:
-            if event_names:
+            if event_aliases:
                 messages.append("No event identities for names")
                 answer["validate"] = False
 
@@ -735,22 +731,22 @@ class Rule(Bindings):
         title,
         update_widget_and_join_loop,
         rule,
-        player_identity,
         from_date,
         to_date,
+        player_alias,
+        time_control_alias,
+        mode_alias,
+        termination_alias,
+        player_type_alias,
+        event_aliases,
+        player_identity,
         time_control_identity,
         mode_identity,
         termination_identity,
         player_type_identity,
         event_identities,
-        player_name,
-        time_control_name,
-        mode_name,
-        termination_name,
-        player_type_name,
-        event_names,
+        event_alias_list,
         event_identity_list,
-        event_name_list,
         messages,
         answer,
     ):
@@ -823,68 +819,23 @@ class Rule(Bindings):
             (
                 messages,
                 event_identity_list,
-                event_name_list,
+                event_alias_list,
                 answer,
                 player_identity,
-                player_name,
+                player_alias,
                 time_control_identity,
-                time_control_name,
+                time_control_alias,
                 mode_identity,
-                mode_name,
+                mode_alias,
                 termination_identity,
-                termination_name,
+                termination_alias,
                 player_type_identity,
-                player_type_name,
+                player_type_alias,
                 event_identities,
-                event_names,
+                event_aliases,
             ),
             update_widget_and_join_loop,
         ).start_and_join()
-        if player_identity:
-            name = answer["player_name"]
-            self._player_identity.configure(state=tkinter.NORMAL)
-            self._player_identity.delete("0", tkinter.END)
-            if name:
-                self._player_identity.insert(tkinter.END, name)
-            self._player_identity.configure(state=tkinter.DISABLED)
-        else:
-            self._player_identity.configure(state=tkinter.NORMAL)
-            self._player_identity.delete("0", tkinter.END)
-            self._player_identity.configure(state=tkinter.DISABLED)
-        if time_control_identity:
-            name = answer["time_control_name"]
-            self._time_control_identity.configure(state=tkinter.NORMAL)
-            self._time_control_identity.delete("0", tkinter.END)
-            if name:
-                self._time_control_identity.insert(tkinter.END, name)
-            self._time_control_identity.configure(state=tkinter.DISABLED)
-        else:
-            self._time_control_identity.configure(state=tkinter.NORMAL)
-            self._time_control_identity.delete("0", tkinter.END)
-            self._time_control_identity.configure(state=tkinter.DISABLED)
-        if mode_identity:
-            name = answer["mode_name"]
-            self._mode_identity.configure(state=tkinter.NORMAL)
-            self._mode_identity.delete("0", tkinter.END)
-            if name:
-                self._mode_identity.insert(tkinter.END, name)
-            self._mode_identity.configure(state=tkinter.DISABLED)
-        else:
-            self._mode_identity.configure(state=tkinter.NORMAL)
-            self._mode_identity.delete("0", tkinter.END)
-            self._mode_identity.configure(state=tkinter.DISABLED)
-        if event_identities:
-            self._event_names.configure(state=tkinter.NORMAL)
-            self._event_names.delete("1.0", tkinter.END)
-            if event_name_list:
-                self._event_names.insert(
-                    tkinter.END, "\n".join(event_name_list)
-                )
-            self._event_names.configure(state=tkinter.DISABLED)
-        else:
-            self._event_names.configure(state=tkinter.NORMAL)
-            self._event_names.delete("1.0", tkinter.END)
-            self._event_names.configure(state=tkinter.DISABLED)
         if not answer["validate"]:
             if len(messages) > 1:
                 messages.insert(
@@ -898,37 +849,37 @@ class Rule(Bindings):
             return False
         answer["changed"] = self._identity_values.is_changed(
             rule,
-            player_identity,
             from_date,
             to_date,
+            player_alias,
+            time_control_alias,
+            mode_alias,
+            termination_alias,
+            player_type_alias,
+            event_alias_list,
+            player_identity,
             time_control_identity,
             mode_identity,
             termination_identity,
             player_type_identity,
             event_identity_list,
-            self._player_identity.get().strip(),
-            self._time_control_identity.get().strip(),
-            self._mode_identity.get().strip(),
-            self._termination_identity.get().strip(),
-            self._player_type_identity.get().strip(),
-            self._event_names.get("1.0", tkinter.END).strip(),
         )
         self._identity_values.set_values(
             rule,
-            player_identity,
             from_date,
             to_date,
+            player_alias,
+            time_control_alias,
+            mode_alias,
+            termination_alias,
+            player_type_alias,
+            event_alias_list,
+            player_identity,
             time_control_identity,
             mode_identity,
             termination_identity,
             player_type_identity,
             event_identity_list,
-            self._player_identity.get().strip(),
-            self._time_control_identity.get().strip(),
-            self._mode_identity.get().strip(),
-            self._termination_identity.get().strip(),
-            self._player_type_identity.get().strip(),
-            self._event_names.get("1.0", tkinter.END).strip(),
         )
         return True
 
@@ -936,20 +887,20 @@ class Rule(Bindings):
         self,
         update_widget_and_join_loop,
         rule,
-        player_identity,
         from_date,
         to_date,
+        player_alias,
+        time_control_alias,
+        mode_alias,
+        termination_alias,
+        player_type_alias,
+        event_aliases,
+        player_identity,
         time_control_identity,
         mode_identity,
         termination_identity,
         player_type_identity,
         event_identities,
-        player_name,
-        time_control_name,
-        mode_name,
-        termination_name,
-        player_type_name,
-        event_names,
         insert=True,
     ):
         """Return valid values for insert or update, or False."""
@@ -968,16 +919,16 @@ class Rule(Bindings):
                 message=message,
             )
             return False
-        if (not player_identity and not event_identities) or (
-            player_identity and event_identities
+        if (not player_alias and not event_aliases) or (
+            player_alias and event_aliases
         ):
             tkinter.messagebox.showinfo(
                 parent=self.frame,
                 title=title,
                 message="".join(
                     (
-                        "Please give either a player identity, or list of ",
-                        "event names and dates, but not both for selector",
+                        "Please give either a player, or list of ",
+                        "events and dates, but not both for selector",
                     )
                 ),
             )
@@ -985,35 +936,35 @@ class Rule(Bindings):
         messages = []
         answer = {
             "validate": True,
-            "player_name": None,
-            "time_control_name": None,
-            "mode_name": None,
-            "termination_name": None,
-            "player_type_name": None,
+            "player_alias": None,
+            "time_control_alias": None,
+            "mode_alias": None,
+            "termination_alias": None,
+            "player_type_alias": None,
             "changed": False,
         }
         event_identity_list = []
-        event_name_list = []
+        event_alias_list = []
         if not self._verify_rule(
             title,
             update_widget_and_join_loop,
             rule,
-            player_identity,
             from_date,
             to_date,
+            player_alias,
+            time_control_alias,
+            mode_alias,
+            termination_alias,
+            player_type_alias,
+            event_aliases,
+            player_identity,
             time_control_identity,
             mode_identity,
             termination_identity,
             player_type_identity,
             event_identities,
-            player_name,
-            time_control_name,
-            mode_name,
-            termination_name,
-            player_type_name,
-            event_names,
+            event_alias_list,
             event_identity_list,
-            event_name_list,
             messages,
             answer,
         ):
@@ -1050,7 +1001,7 @@ class Rule(Bindings):
             player_type_identity,
             [
                 item[-1]
-                for item in sorted(zip(event_name_list, event_identity_list))
+                for item in sorted(zip(event_alias_list, event_identity_list))
             ],
         )
 
@@ -1058,25 +1009,25 @@ class Rule(Bindings):
         self,
         update_widget_and_join_loop,
         rule,
-        player_identity,
         from_date,
         to_date,
+        player_alias,
+        time_control_alias,
+        mode_alias,
+        termination_alias,
+        player_type_alias,
+        event_aliases,
+        player_identity,
         time_control_identity,
         mode_identity,
         termination_identity,
         player_type_identity,
         event_identities,
-        player_name,
-        time_control_name,
-        mode_name,
-        termination_name,
-        player_type_name,
-        event_names,
     ):
         """Return valid values for insert or update, or False."""
         title = EventSpec.menu_calculate_calculate[1]
-        if (not player_identity and not event_identities) or (
-            player_identity and event_identities
+        if (not player_alias and not event_aliases) or (
+            player_alias and event_aliases
         ):
             tkinter.messagebox.showinfo(
                 parent=self.frame,
@@ -1084,7 +1035,7 @@ class Rule(Bindings):
                 message="".join(
                     (
                         "Performance calculation needs either a player ",
-                        "identity, or list of event names, but not both.",
+                        ", or list of events, but not both.",
                     )
                 ),
             )
@@ -1092,35 +1043,35 @@ class Rule(Bindings):
         messages = []
         answer = {
             "validate": True,
-            "player_name": None,
-            "time_control_name": None,
-            "mode_name": None,
-            "termination_name": None,
-            "player_type_name": None,
+            "player_alias": None,
+            "time_control_alias": None,
+            "mode_alias": None,
+            "termination_alias": None,
+            "player_type_alias": None,
             "changed": False,
         }
         event_identity_list = []
-        event_name_list = []
+        event_alias_list = []
         if not self._verify_rule(
             title,
             update_widget_and_join_loop,
             rule,
-            player_identity,
             from_date,
             to_date,
+            player_alias,
+            time_control_alias,
+            mode_alias,
+            termination_alias,
+            player_type_alias,
+            event_aliases,
+            player_identity,
             time_control_identity,
             mode_identity,
             termination_identity,
             player_type_identity,
             event_identities,
-            player_name,
-            time_control_name,
-            mode_name,
-            termination_name,
-            player_type_name,
-            event_names,
+            event_alias_list,
             event_identity_list,
-            event_name_list,
             messages,
             answer,
         ):
@@ -1146,7 +1097,7 @@ class Rule(Bindings):
             player_type_identity,
             [
                 item[-1]
-                for item in sorted(zip(event_name_list, event_identity_list))
+                for item in sorted(zip(event_alias_list, event_identity_list))
             ],
         )
 
@@ -1368,7 +1319,7 @@ def generate_report(calulation, report_widget, database):
         lookup = {}
         for player in sorted(
             non_calculable.persons.values(),
-            key=lambda person: _non_calculable_sort_key(
+            key=lambda person, lookup: _non_calculable_sort_key(
                 person, database, lookup
             ),
         ):
