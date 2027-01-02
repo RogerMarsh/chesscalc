@@ -46,13 +46,13 @@ def insert_record(
     value.name = rule
     value.from_date = from_date
     value.to_date = to_date
-    value.person_alias = player_alias
+    value.player_alias = player_alias
     value.time_control_alias = time_control_alias
     value.mode_alias = mode_alias
     value.termination_alias = termination_alias
     value.player_type_alias = player_type_alias
     value.event_aliases.extend(event_aliases)
-    value.person_identity = player_identity
+    value.player_identity = player_identity
     value.time_control_identity = time_control_identity
     value.mode_identity = mode_identity
     value.termination_identity = termination_identity
@@ -124,13 +124,13 @@ def update_record(
         value.name = rule
         value.from_date = from_date
         value.to_date = to_date
-        value.person_alias = player_alias
+        value.player_alias = player_alias
         value.time_control_alias = time_control_alias
         value.mode_alias = mode_alias
         value.termination_alias = termination_alias
         value.player_type_alias = player_type_alias
         value.event_aliases = event_aliases
-        value.person_identity = player_identity
+        value.player_identity = player_identity
         value.time_control_identity = time_control_identity
         value.mode_identity = mode_identity
         value.termination_identity = termination_identity

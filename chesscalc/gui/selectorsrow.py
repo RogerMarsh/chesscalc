@@ -77,8 +77,8 @@ class SelectorsRow(selectorrecord.SelectorDBrecord, datarow.DataRow):
                     else ""
                 ),
                 (
-                    value.person_identity
-                    if value.person_identity is not None
+                    value.player_identity
+                    if value.player_identity is not None
                     else ""
                 ),
                 (

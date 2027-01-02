@@ -248,7 +248,7 @@ class Rule(Bindings):
         assert self._rule_record is None
         value = record.value
         _populate_entry_widget(self._rule, value.name)
-        _populate_entry_widget(self._player_alias, value.person_identity)
+        _populate_entry_widget(self._player_alias, value.player_identity)
         _populate_entry_widget(self._from_date, value.from_date)
         _populate_entry_widget(self._to_date, value.to_date)
         _populate_entry_widget(
@@ -267,9 +267,9 @@ class Rule(Bindings):
             tkinter.END, "\n".join(value.event_identities)
         )
         self._event_aliases.configure(state=tkinter.DISABLED)
-        if value.person_identity:
+        if value.player_identity:
             detail = name_lookup.get_player_record_from_identity(
-                self._database, value.person_identity
+                self._database, value.player_identity
             )
             if detail is not None:
                 self._player_identity.configure(state=tkinter.NORMAL)

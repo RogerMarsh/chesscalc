@@ -161,7 +161,7 @@ class _NameStatus:
                     filespec.PLAYER_LINKS_FIELD_DEF,
                     key=encode_record_selector(chosen_alias),
                 )
-                person_alias = player_record.value.identity
+                player_alias = player_record.value.identity
                 cursor = personaliases.create_recordsetbase_cursor(
                     internalcursor=True
                 )
@@ -169,7 +169,7 @@ class _NameStatus:
                 while record:
                     player_record.load_record(record)
                     person_record.load_record(record)
-                    person_record.value.alias = person_alias
+                    person_record.value.alias = player_alias
 
                     # None is safe because self.srkey == new_record.srkey.
                     # filespec.PLAYER_ALIAS_FIELD_DEF is correct value normally

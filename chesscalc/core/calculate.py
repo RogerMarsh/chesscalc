@@ -611,7 +611,7 @@ class Calculate:
                 person_opponents = recordlist_nil(filespec.PLAYER_FILE_DEF)
                 person_record.load_record(record)
                 alias_index_key = person_record.value.alias_index_key()
-                person_alias = person_record.value.alias
+                player_alias = person_record.value.alias
                 alias_games = database.recordlist_key(
                     filespec.GAME_FILE_DEF,
                     filespec.GAME_PERSON_FIELD_DEF,
@@ -623,7 +623,7 @@ class Calculate:
                     person_opponents,
                     person_games,
                     alias_index_key,
-                    person_alias,
+                    player_alias,
                     helpers,
                 )
                 person_games.close()
@@ -639,7 +639,7 @@ class Calculate:
                     )
                     person_record.load_record(record)
                     alias_index_key = person_record.value.alias_index_key()
-                    person_alias = person_record.value.alias
+                    player_alias = person_record.value.alias
                     alias_games = database.recordlist_key(
                         filespec.GAME_FILE_DEF,
                         filespec.GAME_PERSON_FIELD_DEF,
@@ -651,7 +651,7 @@ class Calculate:
                         opponent_opponents,
                         opponent_games,
                         alias_index_key,
-                        person_alias,
+                        player_alias,
                         helpers,
                     )
                     opponent_games.close()
@@ -671,7 +671,7 @@ class Calculate:
 
 
 def _add_opponents_of_person_in_games_to_players(
-    players, games, person_index_key, person_alias, helpers
+    players, games, person_index_key, player_alias, helpers
 ):
     """Add opponents of person in games to players."""
     (
@@ -702,7 +702,7 @@ def _add_opponents_of_person_in_games_to_players(
             if record is None:
                 continue
             person_record.load_record(record)
-            if person_record.value.alias == person_alias:
+            if person_record.value.alias == player_alias:
                 continue
             game_opponent = recordlist_key(
                 filespec.PLAYER_FILE_DEF,
