@@ -66,7 +66,7 @@ class ExportPersons(_ExportSelected):
         database = self._database
         encode_record_selector = database.encode_record_selector
         value = playerrecord.PersonDBvalue()
-        person_record = playerrecord.PlayerDBrecord(
+        player_record = playerrecord.PlayerDBrecord(
             valueclass=playerrecord.PersonDBvalue
         )
         database.start_read_only_transaction()
@@ -101,7 +101,7 @@ class ExportPersons(_ExportSelected):
                         export_data,
                         exportedpersons,
                         database,
-                        person_record,
+                        player_record,
                         value,
                     )
                 except ExportPersonError as exc:
@@ -131,7 +131,7 @@ class ExportEventPersons(_ExportSelected):
         eventvalue = eventrecord.EventDBvalue()
         value = playerrecord.PersonDBvalue()
         gamevalue = gamerecord.GameDBvalue()
-        person_record = playerrecord.PlayerDBrecord(
+        player_record = playerrecord.PlayerDBrecord(
             valueclass=playerrecord.PersonDBvalue
         )
         database.start_read_only_transaction()
@@ -201,7 +201,7 @@ class ExportEventPersons(_ExportSelected):
                                 export_data,
                                 exportedpersons,
                                 database,
-                                person_record,
+                                player_record,
                                 value,
                             )
                         except ExportPersonError as exc:
@@ -267,7 +267,7 @@ def _export_aliases_of_person(
     export_data,
     exportedpersons,
     database,
-    person_record,
+    player_record,
     value,
 ):
     """Copy aliases of persons for export and mark as processed.
@@ -288,11 +288,11 @@ def _export_aliases_of_person(
         itempersons,
         filespec.PLAYER_FILE_DEF,
     )
-    person_record.load_record(itemdata)
+    player_record.load_record(itemdata)
     itemaliases = database.recordlist_key(
         filespec.PLAYER_FILE_DEF,
         filespec.PLAYER_LINKS_FIELD_DEF,
-        key=database.encode_record_selector(person_record.value.alias),
+        key=database.encode_record_selector(player_record.value.alias),
     )
     aliases = set()
     cursor = itemaliases.create_recordsetbase_cursor()

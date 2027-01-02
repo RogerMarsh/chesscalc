@@ -19,15 +19,15 @@ from . import identify_item
 
 def get_player_name_from_identity(database, identity):
     """Return player name for identity or None."""
-    person_record = None
+    player_record = None
     database.start_read_only_transaction()
     try:
-        person_record = get_player_record_from_identity(database, identity)
+        player_record = get_player_record_from_identity(database, identity)
     finally:
         database.end_read_only_transaction()
-    if person_record is None:
+    if player_record is None:
         return None
-    return person_record.value.alias_index_key()
+    return player_record.value.alias_index_key()
 
 
 def get_player_record_from_identity(database, identity):
@@ -45,9 +45,9 @@ def get_player_record_from_identity(database, identity):
     recordlist.close()
     if primary_record is None:
         return None
-    person_record = playerrecord.PlayerDBrecord()
-    person_record.load_record(primary_record)
-    return person_record
+    player_record = playerrecord.PlayerDBrecord()
+    player_record.load_record(primary_record)
+    return player_record
 
 
 def get_known_player_record_from_identity(database, identity):
@@ -66,9 +66,9 @@ def get_known_player_record_from_identity(database, identity):
     recordlist.close()
     if primary_record is None:
         return None
-    person_record = playerrecord.PlayerDBrecord()
-    person_record.load_record(primary_record)
-    return person_record
+    player_record = playerrecord.PlayerDBrecord()
+    player_record.load_record(primary_record)
+    return player_record
 
 
 def get_time_control_name_from_identity(database, identity):

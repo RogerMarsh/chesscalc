@@ -357,19 +357,19 @@ class Calculate:
             self.playersets = None
             return
         selected_games = self.selected_games
-        person_record = playerrecord.PlayerDBrecord()
+        player_record = playerrecord.PlayerDBrecord()
         game_record = gamerecord.GameDBrecord()
-        person_cursor = self.selected_players.create_recordsetbase_cursor()
-        record = person_cursor.first()
+        player_cursor = self.selected_players.create_recordsetbase_cursor()
+        record = player_cursor.first()
         while record:
-            person_record.load_record(record)
+            player_record.load_record(record)
             person_connected = recordlist_nil(filespec.PLAYER_FILE_DEF)
-            person_connected.place_record_number(person_record.key.pack())
-            alias_index_key = person_record.value.alias_index_key()
+            person_connected.place_record_number(player_record.key.pack())
+            alias_index_key = player_record.value.alias_index_key()
             person_games = recordlist_key(
                 filespec.GAME_FILE_DEF,
                 filespec.GAME_PERSON_FIELD_DEF,
-                key=encode_record_selector(person_record.value.identity),
+                key=encode_record_selector(player_record.value.identity),
             )
             person_games &= selected_games
             game_cursor = person_games.create_recordsetbase_cursor()
@@ -395,17 +395,17 @@ class Calculate:
                     if record is None:
                         person_opponent.close()
                         continue
-                    person_record.load_record(record)
+                    player_record.load_record(record)
                     if (
-                        person_record.value.alias
-                        != person_record.value.identity
+                        player_record.value.alias
+                        != player_record.value.identity
                     ):
                         person_opponent.close()
                         person_opponent = recordlist_key(
                             filespec.PLAYER_FILE_DEF,
                             filespec.PLAYER_KNOWN_FIELD_DEF,
                             key=encode_record_selector(
-                                person_record.value.alias
+                                player_record.value.alias
                             ),
                         )
                     person_connected |= person_opponent
@@ -415,8 +415,8 @@ class Calculate:
             self.add_player_and_opponents_to_population(person_connected)
             person_connected.close()
             person_games.close()
-            record = person_cursor.next()
-        person_cursor.close()
+            record = player_cursor.next()
+        player_cursor.close()
 
     def set_player_population_from_selected_player(self):
         """Bind self.player_populations to list of sets of connected players.
@@ -430,7 +430,7 @@ class Calculate:
 
         """
         selected_games = self.selected_games
-        person_record = playerrecord.PlayerDBrecord()
+        player_record = playerrecord.PlayerDBrecord()
         game_record = gamerecord.GameDBrecord()
         database = self._database
         encode_record_selector = database.encode_record_selector
@@ -442,7 +442,7 @@ class Calculate:
             key=encode_record_selector(self._player_identity),
         )
         cursor = person_list.create_recordsetbase_cursor()
-        person_record.load_record(cursor.first())
+        player_record.load_record(cursor.first())
         cursor.close()
         person_list.close()
 
@@ -451,7 +451,7 @@ class Calculate:
         person_list = recordlist_key(
             filespec.PLAYER_FILE_DEF,
             filespec.PLAYER_LINKS_FIELD_DEF,
-            key=encode_record_selector(person_record.value.alias),
+            key=encode_record_selector(player_record.value.alias),
         )
 
         playerset = recordlist_nil(filespec.PLAYER_FILE_DEF)
@@ -460,15 +460,15 @@ class Calculate:
                 break
             playerset |= person_list
             person_connected = recordlist_nil(filespec.PLAYER_FILE_DEF)
-            person_cursor = person_list.create_recordsetbase_cursor()
-            record = person_cursor.first()
+            player_cursor = person_list.create_recordsetbase_cursor()
+            record = player_cursor.first()
             while record:
-                person_record.load_record(record)
-                alias_index_key = person_record.value.alias_index_key()
+                player_record.load_record(record)
+                alias_index_key = player_record.value.alias_index_key()
                 person_games = recordlist_key(
                     filespec.GAME_FILE_DEF,
                     filespec.GAME_PERSON_FIELD_DEF,
-                    key=encode_record_selector(person_record.value.identity),
+                    key=encode_record_selector(player_record.value.identity),
                 )
                 person_games &= selected_games
                 game_cursor = person_games.create_recordsetbase_cursor()
@@ -493,17 +493,17 @@ class Calculate:
                         opponent_cursor.close()
                         if record is None:
                             continue
-                        person_record.load_record(record)
+                        player_record.load_record(record)
                         if (
-                            person_record.value.alias
-                            != person_record.value.identity
+                            player_record.value.alias
+                            != player_record.value.identity
                         ):
                             person_opponent.close()
                             person_opponent = recordlist_key(
                                 filespec.PLAYER_FILE_DEF,
                                 filespec.PLAYER_KNOWN_FIELD_DEF,
                                 key=encode_record_selector(
-                                    person_record.value.alias
+                                    player_record.value.alias
                                 ),
                             )
                         person_connected |= person_opponent
@@ -511,8 +511,8 @@ class Calculate:
                     record = game_cursor.next()
                 game_cursor.close()
                 person_games.close()
-                record = person_cursor.next()
-            person_cursor.close()
+                record = player_cursor.next()
+            player_cursor.close()
             person_list = recordlist_nil(filespec.PLAYER_FILE_DEF)
             person_list |= person_connected
             person_list.remove_recordset(playerset)
@@ -589,33 +589,33 @@ class Calculate:
 
         """
         selected_games = self.selected_games
-        person_record = playerrecord.PlayerDBrecord()
+        player_record = playerrecord.PlayerDBrecord()
         game_record = gamerecord.GameDBrecord()
         database = self._database
         encode_record_selector = database.encode_record_selector
         recordlist_key = database.recordlist_key
         recordlist_nil = database.recordlist_nil
         helpers = (
-            person_record,
+            player_record,
             game_record,
             recordlist_key,
             encode_record_selector,
         )
         for playerset in self.playersets:
             convergent = False
-            person_cursor = playerset.create_recordsetbase_cursor()
-            record = person_cursor.first()
+            player_cursor = playerset.create_recordsetbase_cursor()
+            record = player_cursor.first()
             while record:
                 if convergent:
                     break
                 person_opponents = recordlist_nil(filespec.PLAYER_FILE_DEF)
-                person_record.load_record(record)
-                alias_index_key = person_record.value.alias_index_key()
-                player_alias = person_record.value.alias
+                player_record.load_record(record)
+                alias_index_key = player_record.value.alias_index_key()
+                player_alias = player_record.value.alias
                 alias_games = database.recordlist_key(
                     filespec.GAME_FILE_DEF,
                     filespec.GAME_PERSON_FIELD_DEF,
-                    key=encode_record_selector(person_record.value.alias),
+                    key=encode_record_selector(player_record.value.alias),
                 )
                 person_games = alias_games & selected_games
                 alias_games.close()
@@ -637,13 +637,13 @@ class Calculate:
                     opponent_opponents = recordlist_nil(
                         filespec.PLAYER_FILE_DEF
                     )
-                    person_record.load_record(record)
-                    alias_index_key = person_record.value.alias_index_key()
-                    player_alias = person_record.value.alias
+                    player_record.load_record(record)
+                    alias_index_key = player_record.value.alias_index_key()
+                    player_alias = player_record.value.alias
                     alias_games = database.recordlist_key(
                         filespec.GAME_FILE_DEF,
                         filespec.GAME_PERSON_FIELD_DEF,
-                        key=encode_record_selector(person_record.value.alias),
+                        key=encode_record_selector(player_record.value.alias),
                     )
                     opponent_games = alias_games & selected_games
                     alias_games.close()
@@ -665,8 +665,8 @@ class Calculate:
                     record = opponent_cursor.next()
                 opponent_cursor.close()
                 person_opponents.close()
-                record = person_cursor.next()
-            person_cursor.close()
+                record = player_cursor.next()
+            player_cursor.close()
             self.convergent.append(convergent)
 
 
@@ -675,7 +675,7 @@ def _add_opponents_of_person_in_games_to_players(
 ):
     """Add opponents of person in games to players."""
     (
-        person_record,
+        player_record,
         game_record,
         recordlist_key,
         encode_record_selector,
@@ -701,13 +701,13 @@ def _add_opponents_of_person_in_games_to_players(
             game_opponent.close()
             if record is None:
                 continue
-            person_record.load_record(record)
-            if person_record.value.alias == player_alias:
+            player_record.load_record(record)
+            if player_record.value.alias == player_alias:
                 continue
             game_opponent = recordlist_key(
                 filespec.PLAYER_FILE_DEF,
                 filespec.PLAYER_KNOWN_FIELD_DEF,
-                key=encode_record_selector(person_record.value.alias),
+                key=encode_record_selector(player_record.value.alias),
             )
             players |= game_opponent
             game_opponent.close()

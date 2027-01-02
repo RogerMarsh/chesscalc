@@ -51,7 +51,7 @@ class _NameStatus:
         identified_primary = self.identified_primary
         identified_alias = self.identified_alias
         value = playerrecord.PersonValue()
-        person_record = playerrecord.PlayerDBrecord(
+        player_record = playerrecord.PlayerDBrecord(
             valueclass=playerrecord.PersonDBvalue
         )
         encode_record_selector = database.encode_record_selector
@@ -93,9 +93,9 @@ class _NameStatus:
             plcursor.close()
             personlist.close()
             if record:
-                person_record.load_record(record)
-                alias = person_record.value.alias
-                if alias == person_record.value.identity:
+                player_record.load_record(record)
+                alias = player_record.value.alias
+                if alias == player_record.value.identity:
                     if alias not in identified_primary:
                         identified_primary[alias] = {name: record}
                     else:

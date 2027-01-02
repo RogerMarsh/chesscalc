@@ -1375,24 +1375,24 @@ def _non_calculable_sort_key(player, database, lookup):
     The value in lookup is put in the report (by the caller).
 
     """
-    person_record = playerrecord.PlayerDBrecord()
+    player_record = playerrecord.PlayerDBrecord()
     playerset = database.recordlist_key(
         filespec.PLAYER_FILE_DEF,
         filespec.PLAYER_KNOWN_FIELD_DEF,
         key=database.encode_record_selector(player.code),
     )
-    person_cursor = database.database_cursor(
+    player_cursor = database.database_cursor(
         filespec.PLAYER_FILE_DEF, None, recordset=playerset
     )
-    record = person_cursor.first()
-    person_cursor.close()
+    record = player_cursor.first()
+    player_cursor.close()
     playerset.close()
     if record is None:
         raise NonCalculableSortKey(
             "No record found for player code " + str(player.code)
         )
-    person_record.load_record(record)
-    value = person_record.value
+    player_record.load_record(record)
+    value = player_record.value
     lookup[value.identity] = tuple(
         field for field in ast.literal_eval(value.alias_index_key())[:3]
     )

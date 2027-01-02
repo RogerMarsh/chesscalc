@@ -93,20 +93,20 @@ def _delete_player(database, tab, value, tag):
         )
         if item.count_records() > 0:
             if field == filespec.PLAYER_NAME_FIELD_DEF:
-                person_record = playerrecord.PlayerDBrecord()
+                player_record = playerrecord.PlayerDBrecord()
             else:
-                person_record = playerrecord.PlayerDBrecord(
+                player_record = playerrecord.PlayerDBrecord(
                     valueclass=playerrecord.PersonDBvalue
                 )
             cursor = item.create_recordsetbase_cursor()
             record = cursor.first()
             while record:
-                person_record.load_record(
+                player_record.load_record(
                     database.get_primary_record(
                         filespec.PLAYER_FILE_DEF, record[0]
                     )
                 )
-                person_record.delete_record(database, filespec.PLAYER_FILE_DEF)
+                player_record.delete_record(database, filespec.PLAYER_FILE_DEF)
                 record = cursor.next()
             cursor.close()
             break
@@ -311,15 +311,15 @@ def _adjust_known_player_identities(database, gamelist, tab):
 
     """
     known_players = _known_players_for_games(database, gamelist, tab)
-    person_record = playerrecord.PlayerDBrecord(
+    player_record = playerrecord.PlayerDBrecord(
         valueclass=playerrecord.PersonDBvalue
     )
-    person_value = person_record.value
+    person_value = player_record.value
     encode_record_selector = database.encode_record_selector
     cursor = known_players.create_recordsetbase_cursor()
     record = cursor.first()
     while record:
-        person_record.load_record(
+        player_record.load_record(
             database.get_primary_record(filespec.PLAYER_FILE_DEF, record[0])
         )
         old_identity = person_value.identity
@@ -357,16 +357,16 @@ def _adjust_known_player_identity(database, links, other_record, old_identity):
     aliases associated with just the games to be deleted can be deleted too.
 
     """
-    person_record = playerrecord.PlayerDBrecord(
+    player_record = playerrecord.PlayerDBrecord(
         valueclass=playerrecord.PersonDBvalue
     )
-    person_value = person_record.value
+    person_value = player_record.value
     edited_person_record = playerrecord.PlayerDBrecord(
         valueclass=playerrecord.PersonDBvalue
     )
     edited_person_value = edited_person_record.value
     encode_record_selector = database.encode_record_selector
-    person_record.load_record(
+    player_record.load_record(
         database.get_primary_record(filespec.PLAYER_FILE_DEF, other_record[0])
     )
     new_identity = person_value.identity
@@ -381,10 +381,10 @@ def _adjust_known_player_identity(database, links, other_record, old_identity):
         links_record = database.get_primary_record(
             filespec.PLAYER_FILE_DEF, links_record[0]
         )
-        person_record.load_record(links_record)
+        player_record.load_record(links_record)
         edited_person_record.load_record(links_record)
         edited_person_value.alias = new_identity
-        person_record.edit_record(
+        player_record.edit_record(
             database, filespec.PLAYER_FILE_DEF, None, edited_person_record
         )
         links_record = links_cursor.next()

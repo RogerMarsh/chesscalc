@@ -41,21 +41,21 @@ class Population:
         persons = self.persons
         encode_record_selector = database.encode_record_selector
         recordlist_key = database.recordlist_key
-        person_record = playerrecord.PlayerDBrecord()
+        player_record = playerrecord.PlayerDBrecord()
         game_record = gamerecord.GameDBrecord()
-        person_cursor = playerset.create_recordsetbase_cursor()
-        record = person_cursor.first()
+        player_cursor = playerset.create_recordsetbase_cursor()
+        record = player_cursor.first()
         while record:
-            person_record.load_record(record)
-            player_identity = person_record.value.identity
-            player_alias = person_record.value.alias_index_key()
+            player_record.load_record(record)
+            player_identity = player_record.value.identity
+            player_alias = player_record.value.alias_index_key()
             person_games = recordlist_key(
                 filespec.GAME_FILE_DEF,
                 filespec.GAME_PERSON_FIELD_DEF,
                 key=encode_record_selector(player_identity),
             )
             person_detail = person.Person(
-                player_identity, person_record.value.name
+                player_identity, player_record.value.name
             )
             opponents = person_detail.opponents
             person_games &= games
@@ -85,8 +85,8 @@ class Population:
                     game_opponent.close()
                     if record is None:
                         continue
-                    person_record.load_record(record)
-                    value = person_record.value
+                    player_record.load_record(record)
+                    value = player_record.value
                     if value.alias == player_identity:
                         continue
                     if value.alias == value.identity:
@@ -99,7 +99,7 @@ class Population:
                     game_opponent = recordlist_key(
                         filespec.PLAYER_FILE_DEF,
                         filespec.PLAYER_KNOWN_FIELD_DEF,
-                        key=encode_record_selector(person_record.value.alias),
+                        key=encode_record_selector(player_record.value.alias),
                     )
                     game_opponent_cursor = (
                         game_opponent.create_recordsetbase_cursor()
@@ -109,7 +109,7 @@ class Population:
                     game_opponent.close()
                     if record is None:
                         continue
-                    person_record.load_record(record)
+                    player_record.load_record(record)
                     person_detail.add_reward(
                         _RESULT_TO_REWARD[result][side],
                         measure,
@@ -120,8 +120,8 @@ class Population:
             person_games.close()
             if opponents:
                 persons[player_identity] = person_detail
-            record = person_cursor.next()
-        person_cursor.close()
+            record = player_cursor.next()
+        player_cursor.close()
 
     def __deepcopy__(self, memo):
         """Return deep copy of self."""
