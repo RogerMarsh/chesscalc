@@ -11,14 +11,20 @@ from . import filespec
 def insert_record(
     database,
     rule,
-    player_identity,
     from_date,
     to_date,
+    player_alias,
+    time_control_alias,
+    mode_alias,
+    termination_alias,
+    player_type_alias,
+    event_aliases,
+    player_identity,
     time_control_identity,
     mode_identity,
     termination_identity,
     player_type_identity,
-    event_list,
+    event_identities,
 ):
     """Insert record for rule, and details, into database.
 
@@ -29,8 +35,8 @@ def insert_record(
         return False
     if not rule:
         return False
-    if (player_identity and event_list) or (
-        not player_identity and not event_list
+    if (player_identity and event_identities) or (
+        not player_identity and not event_identities
     ):
         return False
     if (from_date and not to_date) or (not from_date and to_date):
@@ -40,12 +46,18 @@ def insert_record(
     value.name = rule
     value.from_date = from_date
     value.to_date = to_date
+    value.person_alias = player_alias
+    value.time_control_alias = time_control_alias
+    value.mode_alias = mode_alias
+    value.termination_alias = termination_alias
+    value.player_type_alias = player_type_alias
+    value.event_aliases.extend(event_aliases)
     value.person_identity = player_identity
     value.time_control_identity = time_control_identity
     value.mode_identity = mode_identity
     value.termination_identity = termination_identity
     value.player_type_identity = player_type_identity
-    value.event_identities.extend(event_list)
+    value.event_identities.extend(event_identities)
     record.key.recno = None
     database.start_transaction()
     try:
@@ -61,14 +73,20 @@ def update_record(
     database,
     record,
     rule,
-    player_identity,
     from_date,
     to_date,
+    player_alias,
+    time_control_alias,
+    mode_alias,
+    termination_alias,
+    player_type_alias,
+    event_aliases,
+    player_identity,
     time_control_identity,
     mode_identity,
     termination_identity,
     player_type_identity,
-    event_list,
+    event_identities,
 ):
     """Update record for rule, and details, on database.
 
@@ -82,8 +100,8 @@ def update_record(
     assert isinstance(record, selectorrecord.SelectorDBrecord)
     if not rule:
         return False
-    if (player_identity and event_list) or (
-        not player_identity and not event_list
+    if (player_identity and event_identities) or (
+        not player_identity and not event_identities
     ):
         return False
     if (from_date and not to_date) or (not from_date and to_date):
@@ -106,12 +124,18 @@ def update_record(
         value.name = rule
         value.from_date = from_date
         value.to_date = to_date
+        value.person_alias = player_alias
+        value.time_control_alias = time_control_alias
+        value.mode_alias = mode_alias
+        value.termination_alias = termination_alias
+        value.player_type_alias = player_type_alias
+        value.event_aliases = event_aliases
         value.person_identity = player_identity
         value.time_control_identity = time_control_identity
         value.mode_identity = mode_identity
         value.termination_identity = termination_identity
         value.player_type_identity = player_type_identity
-        value.event_identities = event_list
+        value.event_identities = event_identities
         assert dbrecord.srkey == clone_record.srkey
         dbrecord.edit_record(
             database, filespec.SELECTION_FILE_DEF, None, clone_record

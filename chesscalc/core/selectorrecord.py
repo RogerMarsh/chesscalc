@@ -29,23 +29,35 @@ class SelectorDBvalue(ValueList):
         "name": None,
         "from_date": None,
         "to_date": None,
+        "person_alias": None,
+        "time_control_alias": None,
+        "mode_alias": None,
+        "termination_alias": None,
+        "player_type_alias": None,
+        "event_aliases": None,
         "person_identity": None,
-        "event_identities": None,
         "time_control_identity": None,
         "mode_identity": None,
         "termination_identity": None,
         "player_type_identity": None,
+        "event_identities": None,
     }
     _attribute_order = (
-        "person_identity",
         "name",
         "from_date",
         "to_date",
-        "event_identities",
+        "person_alias",
+        "time_control_alias",
+        "mode_alias",
+        "termination_alias",
+        "player_type_alias",
+        "event_aliases",
+        "person_identity",
         "time_control_identity",
         "mode_identity",
         "termination_identity",
         "player_type_identity",
+        "event_identities",
     )
     assert set(_attribute_order) == set(attributes)
 
@@ -55,6 +67,12 @@ class SelectorDBvalue(ValueList):
         self.name = None
         self.from_date = None
         self.to_date = None
+        self.person_alias = None
+        self.time_control_alias = None
+        self.mode_alias = None
+        self.termination_alias = None
+        self.player_type_alias = None
+        self.event_aliases = []
         self.person_identity = None
         self.time_control_identity = None
         self.mode_identity = None
@@ -67,6 +85,12 @@ class SelectorDBvalue(ValueList):
         self.name = None
         self.from_date = None
         self.to_date = None
+        self.person_alias = None
+        self.time_control_alias = None
+        self.mode_alias = None
+        self.termination_alias = None
+        self.player_type_alias = None
+        self.event_aliases = []
         self.person_identity = None
         self.time_control_identity = None
         self.mode_identity = None

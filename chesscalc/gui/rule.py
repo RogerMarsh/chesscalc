@@ -783,26 +783,26 @@ class Rule(Bindings):
                 )
                 return False
             iso_to_date = appsysdate.iso_format_date()
-            if len(from_date) < 11:
+            if len(from_date) < 10:
                 tkinter.messagebox.showinfo(
                     parent=self.frame,
                     title=title,
                     message="".join(
                         (
-                            "'From Date' is less than 11 characters and ",
+                            "'From Date' is less than 10 characters and ",
                             "has been interpreted as '",
                             iso_from_date,
                             "' in 'yyyy-mm-dd' format",
                         )
                     ),
                 )
-            if len(to_date) < 11:
+            if len(to_date) < 10:
                 tkinter.messagebox.showinfo(
                     parent=self.frame,
                     title=title,
                     message="".join(
                         (
-                            "'To Date' is less than 11 characters and ",
+                            "'To Date' is less than 10 characters and ",
                             "has been interpreted as '",
                             iso_to_date,
                             "' in 'yyyy-mm-dd' format",
@@ -990,19 +990,23 @@ class Rule(Bindings):
                 message="\n".join(messages),
             ):
                 return False
+        events = sorted(zip(event_alias_list, event_identity_list))
         return (
             rule,
-            player_identity,
             from_date,
             to_date,
+            player_alias,
+            time_control_alias,
+            mode_alias,
+            termination_alias,
+            player_type_alias,
+            [item[0] for item in events],
+            player_identity,
             time_control_identity,
             mode_identity,
             termination_identity,
             player_type_identity,
-            [
-                item[-1]
-                for item in sorted(zip(event_alias_list, event_identity_list))
-            ],
+            [item[1] for item in events],
         )
 
     def _extract_rule(

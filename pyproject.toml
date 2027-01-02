@@ -10,7 +10,7 @@ line-length = 79
 
 [project]
 name = "chesscalc"
-version = "3.0.dev20"
+version = "3.0.dev21"
 authors = [
   { name="Roger Marsh", email="roger.marsh@solentware.co.uk" },
 ]
